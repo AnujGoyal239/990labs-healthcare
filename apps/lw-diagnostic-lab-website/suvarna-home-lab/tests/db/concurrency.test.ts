@@ -7,9 +7,10 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { brand } from "../../sites/index.ts";
 import { connect, type Connection } from "../../src/db/client.ts";
-import { booking, slot } from "../../src/db/schema.ts";
+import { adminUser, booking, slot } from "../../src/db/schema.ts";
 import { syncCatalogue } from "../../src/db/sync.ts";
 import { createBooking } from "../../src/server/bookings.ts";
+import { moveBooking } from "../../src/server/portal.ts";
 import { homeRequest, openSlot } from "../helpers.ts";
 
 /** PGlite has one connection, so real races are tested on real PostgreSQL. */
@@ -58,4 +59,18 @@ it("the same key sent for two different times saves only one", async () => {
   const results = await Promise.all([createBooking(c.db, brand, req), createBooking(c.db, brand, { ...req, slotId: b })]);
   expect(results.filter((r) => r.ok)).toHaveLength(1);
   expect(results.find((r) => !r.ok)).toMatchObject({ problem: "already_saved" });
+});
+
+it("staff moving two bookings into the last place at once cannot overbook it", async () => {
+  await c.db.insert(adminUser).values({ id: "a1", siteId: brand.id, email: "a@lab.example", passwordHash: "x" });
+  const to = await openSlot(c.db, "home", brand, 14);
+  await c.db.update(slot).set({ capacity: 1 }).where(eq(slot.id, to));
+  const ids: string[] = [];
+  for (const n of [11, 12, 13]) {
+    const r = await createBooking(c.db, brand, homeRequest(await openSlot(c.db, "home", brand, n)));
+    if (r.ok) ids.push((await c.db.select().from(booking).where(eq(booking.publicId, r.publicId)))[0]!.id);
+  }
+  const results = await Promise.all([...ids.map((id) => moveBooking(c.db, brand, { id: "a1", siteId: brand.id, email: "a@lab.example" }, id, to)), createBooking(c.db, brand, homeRequest(to)).then((r) => (r.ok ? "ok" : "full"))]);
+  expect(results.filter((r) => r === "ok")).toHaveLength(1);
+  expect(await c.db.select().from(booking).where(eq(booking.slotId, to))).toHaveLength(1);
 });

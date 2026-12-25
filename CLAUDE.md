@@ -21,7 +21,7 @@ Do not start another product, or create its folder, until the user asks.
 4. PostgreSQL. PGlite for local work, `DATABASE_URL` for hosted. Each app has its own database.
 5. Port is 3000 + PRD number (LW 3003, DP 3002). Exceptions: DW 3004, CW 3104, and the extra LW websites 3103 and 3203.
 6. Root commands use the app's code: `dev:lw`, `build:lw`, `test:lw`, `seed:lw` (resets demo data). LW commands act on all three websites; add `-nirog`, `-nakshatra` or `-suvarna` for one.
-7. Follow the PRD's scope. Build nothing listed as not included or for later. Separate apps replace any PRD instruction to share one codebase or site type.
+7. Follow the PRD's scope. LW's admin is larger than its PRD because the user asked for a large admin portal (26 Dec 2026). Build nothing listed as not included or for later. Separate apps replace any PRD instruction to share one codebase or site type.
 8. Fictional demo data only. Never invent ratings, testimonials, accreditation or patient information. Never commit secrets.
 9. Each product has its own visual identity. Design at 360px first. Do not recolour one template.
 10. Business name, logo, colours, contact details and content live in one typed configuration file per brand.

@@ -6,6 +6,7 @@ import { booking, bookingItem, slot, statusEvent, test, testPackage } from "../d
 import { paise } from "../db/sync.ts";
 import type { BookingRequest } from "../lib/booking-schema.ts";
 import { keyed, sha256 } from "../lib/secrets.ts";
+import { stillBookable } from "./slots.ts";
 
 export type BookingProblem = "slot_full" | "slot_closed" | "pin" | "home_not_allowed" | "items" | "already_saved";
 
@@ -61,7 +62,8 @@ const uniqueError = (e: unknown): string | null => {
   return null;
 };
 
-export async function createBooking(db: Db, site: SiteConfig, input: BookingRequest, now = new Date()): Promise<BookingResult> {
+/** Give `adminId` when staff book for a patient by phone or at the desk. */
+export async function createBooking(db: Db, site: SiteConfig, input: BookingRequest, now = new Date(), adminId: string | null = null): Promise<BookingResult> {
   const token = statusToken(site.id, input.key);
   const requestHash = sha256(JSON.stringify(input));
 
@@ -88,7 +90,7 @@ export async function createBooking(db: Db, site: SiteConfig, input: BookingRequ
         const repeat = await findRepeat(tx as unknown as Db);
         if (repeat) return repeat;
 
-        if (!chosen || chosen.start.getTime() <= now.getTime() + site.bookingLeadMinutes * 60_000)
+        if (!chosen || chosen.closed || !stillBookable(site, chosen, adminId !== null, now))
           throw new Refuse("slot_closed", "This time has passed or is no longer offered. Choose another time.");
         if (input.mode === "home" && !site.areas.some((a) => a.pin === input.pin))
           throw new Refuse("pin", "Home collection does not cover this PIN code yet. Choose a lab visit instead.");
@@ -111,7 +113,7 @@ export async function createBooking(db: Db, site: SiteConfig, input: BookingRequ
           slotId: chosen.id, collectionFee: fee, total, status: "new", consentAt: now, createdAt: now,
         });
         await tx.insert(bookingItem).values(lines.map((l) => ({ bookingId: id, ...l })));
-        await tx.insert(statusEvent).values({ bookingId: id, oldStatus: null, newStatus: "new", createdAt: now });
+        await tx.insert(statusEvent).values({ bookingId: id, oldStatus: null, newStatus: "new", adminId, createdAt: now });
         return { ok: true as const, token, publicId, repeated: false };
       });
     } catch (e) {

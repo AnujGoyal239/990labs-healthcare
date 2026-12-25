@@ -7,8 +7,8 @@ const allowed: Record<Status, Status[]> = { new: ["confirmed", "cancelled"], con
 export const canChange = (from: Status, to: Status) => allowed[from].includes(to);
 
 /** The usual next step, with button words that say what will happen. */
-export const nextStep: Partial<Record<Status, { to: Status; label: string }>> = {
-  new: { to: "confirmed", label: "Confirm booking" },
-  confirmed: { to: "collected", label: "Mark sample collected" },
-  collected: { to: "ready", label: "Mark report ready" },
+export const nextStep: Partial<Record<Status, { to: Status; label: string; short: string }>> = {
+  new: { to: "confirmed", label: "Confirm booking", short: "Confirm" },
+  confirmed: { to: "collected", label: "Mark sample collected", short: "Mark collected" },
+  collected: { to: "ready", label: "Mark report ready", short: "Mark ready" },
 };

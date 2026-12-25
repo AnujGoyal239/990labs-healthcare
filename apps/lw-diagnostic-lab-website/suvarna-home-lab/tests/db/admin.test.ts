@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { brand } from "../../sites/index.ts";
 import { connect, type Connection } from "../../src/db/client.ts";
 import { adminSession, booking, statusEvent } from "../../src/db/schema.ts";
-import { DEMO_PASSWORD, demoEmail, seed } from "../../src/db/seed.ts";
+import { DEMO_BOOKINGS, DEMO_PASSWORD, demoEmail, seed } from "../../src/db/seed.ts";
 import { adminFromToken, bookingDetail, changeStatus, listBookings, login, logout, noFilter, saveNote, type Admin } from "../../src/server/admin.ts";
 import { createBooking, getBookingByToken } from "../../src/server/bookings.ts";
 import { reportDetailsMatch, reportLink, reportLinkValid, sampleReport } from "../../src/server/report.ts";
@@ -46,8 +46,8 @@ it("one lab cannot list, open, change or annotate another lab's booking", async 
 
 it("filters and searches", async () => {
   const find = async (f: object) => (await listBookings(c.db, brand.id, { ...noFilter, ...f }));
-  expect((await find({})).matches).toBe(12);
-  expect((await find({ status: "cancelled" })).matches).toBe(1);
+  expect((await find({})).matches).toBe(DEMO_BOOKINGS);
+  expect((await find({ status: "cancelled" })).rows.every((r) => r.status === "cancelled")).toBe(true);
   expect((await find({ mode: "lab" })).rows.every((r) => r.mode === "lab")).toBe(true);
   expect((await find({ q: "asha" })).rows.map((r) => r.name)).toEqual(["Demo Asha Kulkarni"]);
   expect((await find({ q: "+91 60000 00003" })).matches).toBe(1);

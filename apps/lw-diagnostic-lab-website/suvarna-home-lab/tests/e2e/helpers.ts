@@ -1,3 +1,4 @@
+import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { brand } from "../../sites/index";
@@ -12,3 +13,15 @@ export async function accessible(p: Page, name: string) {
 }
 
 export const COOKIE_NAME = `lw_admin_${brand.id}`;
+
+export async function logIn(p: Page) {
+  await p.goto("/admin");
+  await expect(p).toHaveURL(/\/admin\/login$/);
+  await p.getByLabel("Email").fill(`admin@${brand.id}.example`);
+  await p.getByLabel("Password").fill("demo-lab-990");
+  await p.getByRole("button", { name: "Log in" }).click();
+  await expect(p.getByRole("button", { name: "Log out" }).filter({ visible: true })).toBeVisible();
+}
+
+/** One shared login, because the login limit also applies to tests. */
+export const SIGNED_IN = path.join(process.env.LW_E2E_DIR!, "signed-in.json");

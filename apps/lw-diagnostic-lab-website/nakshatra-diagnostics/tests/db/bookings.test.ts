@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { brand } from "../../sites/index.ts";
 import { connect, type Connection } from "../../src/db/client.ts";
 import { booking, bookingItem, slot, statusEvent, test as testTable } from "../../src/db/schema.ts";
-import { seed } from "../../src/db/seed.ts";
+import { DEMO_BOOKINGS, seed } from "../../src/db/seed.ts";
 import { syncCatalogue } from "../../src/db/sync.ts";
 import { createBooking, getBookingByToken } from "../../src/server/bookings.ts";
 import { allow } from "../../src/server/rate-limit.ts";
@@ -99,11 +99,13 @@ it("rate limit blocks after the maximum and resets later", async () => {
   expect(await allow(c.db, "t", "ip", 3, 10, new Date(now.getTime() + 11 * 60_000))).toBe(true);
 });
 
-it("seed can run twice and gives 12 bookings covering every status", async () => {
+it("seed can run twice, covers every status and never overbooks a time", async () => {
   await seed(c.db);
   await seed(c.db);
   const rows = await c.db.select().from(booking).where(eq(booking.siteId, brand.id));
-  expect(rows).toHaveLength(12);
+  expect(rows).toHaveLength(DEMO_BOOKINGS);
+  const perSlot = Map.groupBy(rows.filter((r) => r.status !== "cancelled"), (r) => r.slotId);
+  for (const s of await c.db.select().from(slot)) expect(perSlot.get(s.id)?.length ?? 0).toBeLessThanOrEqual(s.capacity);
   expect(new Set(rows.map((r) => r.status)).size).toBe(5);
   const items = await c.db.select().from(bookingItem);
   for (const r of rows) expect(items.filter((i) => i.bookingId === r.id).reduce((n, i) => n + i.price, r.collectionFee)).toBe(r.total);

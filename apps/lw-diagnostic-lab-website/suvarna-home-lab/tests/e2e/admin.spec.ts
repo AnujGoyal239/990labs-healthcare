@@ -1,15 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { brand } from "../../sites/index";
-import { COOKIE_NAME, accessible, next, times } from "./helpers";
-
-async function logIn(p: Page) {
-  await p.goto("/admin");
-  await expect(p).toHaveURL(/\/admin\/login$/);
-  await p.getByLabel("Email").fill(`admin@${brand.id}.example`);
-  await p.getByLabel("Password").fill("demo-lab-990");
-  await p.getByRole("button", { name: "Log in" }).click();
-  await expect(p.getByRole("button", { name: "Log out" })).toBeVisible();
-}
+import { COOKIE_NAME, accessible, logIn, next, times } from "./helpers";
 
 test("logged-out visitors get no admin data", async ({ page, request, baseURL }) => {
   await page.goto("/admin");
@@ -17,7 +8,11 @@ test("logged-out visitors get no admin data", async ({ page, request, baseURL })
   await page.goto("/admin/bookings/00000000-0000-4000-8000-000000000000");
   await expect(page).toHaveURL(/\/admin\/login$/);
   const headers = { Origin: baseURL! };
-  for (const path of ["/api/admin/bookings", "/api/admin/bookings/00000000-0000-4000-8000-000000000000"]) {
+  for (const path of ["/bookings", "/schedule", "/patients", "/insights", "/staff", "/tests", "/new"]) {
+    await page.goto("/admin" + path);
+    await expect(page, path).toHaveURL(/\/admin\/login$/);
+  }
+  for (const path of ["bookings", "bookings/00000000-0000-4000-8000-000000000000", "new", "slots", "schedule", "patients", "staff"].map((p) => "/api/admin/" + p)) {
     const r = await request.post(path, { data: {}, headers });
     expect(r.status()).toBe(401);
     expect(await r.text()).not.toMatch(/Demo |600000/);
@@ -30,6 +25,7 @@ test("logged-out visitors get no admin data", async ({ page, request, baseURL })
 test("booking to admin to patient, and a login cannot be forged", async ({ browser, page }, info) => {
   test.setTimeout(75_000);
   await logIn(page);
+  await page.goto("/admin/bookings");
   await expect(page.getByText(/\d+ bookings, newest first/)).toBeVisible();
   await accessible(page, "admin list");
 
@@ -86,7 +82,7 @@ test("booking to admin to patient, and a login cannot be forged", async ({ brows
   await page.getByRole("button", { name: "Keep booking" }).click();
   await expect(page.getByRole("button", { name: "Mark sample collected" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Log out" }).click();
+  await page.getByRole("button", { name: "Log out" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto(url.href);
   await expect(page).toHaveURL(/\/admin\/login$/);

@@ -15,7 +15,7 @@ Run these from the repository's main folder.
 
 Browser tests: build first, then run `npm run test:e2e` in this folder. They use a separate temporary database.
 
-- **Admin:** http://localhost:3103/admin
+- **Admin:** http://localhost:3103/admin. Today's work, bookings, schedule, patients, prices, insights and staff logins.
 - **Sample report:** http://localhost:3103/reports. The page shows the demo booking ID and access code.
 - **Rebrand:** change only `sites/brand.ts`: name, colours, font, home page layout, city, areas, phone, hours and prices.
 
@@ -35,6 +35,6 @@ The database tables are created when the website first opens. The host must over
 - The lab confirms its registration, services, prices, tube types and preparation text.
 - A lawyer reviews the privacy, terms and consent wording.
 - Set the real phone, WhatsApp, address, map link and `domain`, and set `demo: false`.
-- Create a real admin login, and remove the demo data and login.
+- Add real staff logins on the admin's Staff page, then remove the demo login and demo data.
 - Set up backups and test a restore. Decide how long booking details are kept.
 - Real reports, online payment, automatic messages and price editing are not included.

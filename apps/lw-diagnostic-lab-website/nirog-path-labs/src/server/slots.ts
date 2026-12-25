@@ -27,7 +27,11 @@ export function slotsForDay(site: SiteConfig, mode: Mode, day: string) {
 export interface SlotView { id: string; start: string; end: string; state: "open" | "full" | "closed" }
 export interface DayView { day: string; slots: SlotView[] }
 
-export async function getAvailability(db: Db, site: SiteConfig, mode: Mode, now = new Date()): Promise<DayView[]> {
+/** Staff may book a walk-in patient until the time ends. Patients must book earlier. */
+export const stillBookable = (site: SiteConfig, s: { start: Date; end: Date }, staff: boolean, now: Date) =>
+  staff ? s.end.getTime() > now.getTime() : s.start.getTime() > now.getTime() + site.bookingLeadMinutes * 60_000;
+
+export async function getAvailability(db: Db, site: SiteConfig, mode: Mode, now = new Date(), staff = false): Promise<DayView[]> {
   const today = indiaDay(now);
   const days = Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(today, i));
   const rows = days.flatMap((d) => slotsForDay(site, mode, d));
@@ -40,7 +44,7 @@ export async function getAvailability(db: Db, site: SiteConfig, mode: Mode, now 
     .where(and(eq(booking.siteId, site.id), eq(slot.mode, mode), gte(slot.start, indiaTime(today, "00:00")), lt(slot.start, indiaTime(addDays(today, DAYS_SHOWN), "00:00")), ne(booking.status, "cancelled")))
     .groupBy(booking.slotId);
   const count = new Map(used.map((u) => [u.slotId, u.n]));
-  const closes = now.getTime() + site.bookingLeadMinutes * 60_000;
+  const shut = new Set((await db.select({ id: slot.id }).from(slot).where(and(eq(slot.siteId, site.id), eq(slot.closed, true), gte(slot.start, indiaTime(today, "00:00"))))).map((s) => s.id));
 
   return days.map((day) => ({
     day,
@@ -48,7 +52,7 @@ export async function getAvailability(db: Db, site: SiteConfig, mode: Mode, now 
       .filter((r) => indiaDay(r.start) === day)
       .map((r) => ({
         id: r.id, start: r.start.toISOString(), end: r.end.toISOString(),
-        state: r.start.getTime() <= closes ? "closed" : (count.get(r.id) ?? 0) >= r.capacity ? "full" : "open",
+        state: shut.has(r.id) || !stillBookable(site, r, staff, now) ? "closed" : (count.get(r.id) ?? 0) >= r.capacity ? "full" : "open",
       })),
   }));
 }

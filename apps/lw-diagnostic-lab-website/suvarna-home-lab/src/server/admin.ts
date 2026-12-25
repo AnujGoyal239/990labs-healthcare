@@ -5,6 +5,7 @@ import { adminSession, adminUser, booking, bookingItem, slot, statusEvent, type 
 import { checkPassword, hashPassword, randomToken, sha256 } from "../lib/secrets.ts";
 import { canChange } from "../lib/status.ts";
 import { addDays, indiaDay, indiaTime } from "../lib/time.ts";
+import { statusToken } from "./bookings.ts";
 
 export const SESSION_HOURS = 12;
 export interface Admin { id: string; email: string; siteId: string }
@@ -83,7 +84,7 @@ export async function bookingDetail(db: Db, siteId: string, id: string) {
   const [b] = await db
     .select({
       id: booking.id, publicId: booking.publicId, name: booking.patientName, age: booking.patientAge, mobile: booking.patientMobile, mode: booking.mode,
-      address: booking.address, pin: booking.pin, status: booking.status, total: booking.total, fee: booking.collectionFee, note: booking.internalNote,
+      address: booking.address, pin: booking.pin, status: booking.status, total: booking.total, fee: booking.collectionFee, note: booking.internalNote, slotId: booking.slotId, key: booking.idempotencyKey,
       createdAt: booking.createdAt, consentAt: booking.consentAt, start: slot.start, end: slot.end,
     })
     .from(booking).innerJoin(slot, eq(slot.id, booking.slotId))
@@ -91,10 +92,12 @@ export async function bookingDetail(db: Db, siteId: string, id: string) {
   if (!b) return null;
   const [items, events] = await Promise.all([
     db.select().from(bookingItem).where(inArray(bookingItem.bookingId, [b.id])),
-    db.select({ id: statusEvent.id, status: statusEvent.newStatus, at: statusEvent.createdAt, by: adminUser.email })
+    db.select({ id: statusEvent.id, status: statusEvent.newStatus, note: statusEvent.note, at: statusEvent.createdAt, by: adminUser.email })
       .from(statusEvent).leftJoin(adminUser, eq(adminUser.id, statusEvent.adminId)).where(eq(statusEvent.bookingId, b.id)).orderBy(asc(statusEvent.id)),
   ]);
-  return { ...b, items, events };
+  const { key, ...rest } = b;
+  // Staff can send the patient their private status link again.
+  return { ...rest, patientPath: `/booking/${statusToken(siteId, key)}`, items, events };
 }
 
 /** `from` is what the staff member saw. If a colleague changed it first, nothing is overwritten. */

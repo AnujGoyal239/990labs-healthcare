@@ -43,6 +43,8 @@ export const slot = pgTable("slot", {
   start: at("start").notNull(),
   end: at("end").notNull(),
   capacity: integer("capacity").notNull(),
+  /** Staff can stop new bookings for one time, for example on a holiday. */
+  closed: boolean("closed").notNull().default(false),
 }, (t) => [uniqueIndex("slot_site_mode_start").on(t.siteId, t.mode, t.start)]);
 
 export const adminUser = pgTable("admin_user", {
@@ -103,6 +105,8 @@ export const statusEvent = pgTable("status_event", {
   newStatus: text("new_status").$type<Status>().notNull(),
   /** Empty when the patient created the booking. */
   adminId: text("admin_id").references(() => adminUser.id, { onDelete: "set null" }),
+  /** Set when something other than the status changed, such as a new time. */
+  note: text("note"),
   createdAt: at("created_at").notNull().defaultNow(),
 }, (t) => [index("status_event_booking").on(t.bookingId)]);
 

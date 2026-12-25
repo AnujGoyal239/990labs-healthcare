@@ -15,9 +15,9 @@ import { StatusTag } from "./status-tag";
 const EMPTY: Filter = { q: "", date: "", status: "", mode: "", limit: 50 };
 const EVERY = 15_000;
 
-export function BookingBoard({ first }: { first: BookingList }) {
+export function BookingBoard({ first, status = "" }: { first: BookingList; status?: Filter["status"] }) {
   const [list, setList] = useState(first);
-  const [filter, setFilter] = useState<Filter>(EMPTY);
+  const [filter, setFilter] = useState<Filter>({ ...EMPTY, status });
   const [problem, setProblem] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const call = useRef(0);
@@ -55,8 +55,7 @@ export function BookingBoard({ first }: { first: BookingList }) {
   const field = cn(inputClass, "min-h-11 text-base");
 
   return (
-    <div className="wrap pt-5 pb-14">
-      <h1 className="sr-only">Bookings</h1>
+    <div>
       <ul className="grid grid-cols-3 overflow-hidden rounded-lg border bg-surface">
         {cards.map(([label, n, f]) => (
           <li key={label} className="border-l first:border-l-0">
@@ -86,7 +85,7 @@ export function BookingBoard({ first }: { first: BookingList }) {
         <ul className="border-t">
           {list.rows.map((b) => (
             <li key={b.id} className="border-b">
-              <Link prefetch={false} href={`/admin/bookings/${b.id}`} className="grid gap-x-5 gap-y-1 py-3 hover:bg-tint md:grid-cols-[11rem_1fr_1.4fr_auto_9.5rem] md:items-center md:px-2">
+              <Link prefetch={false} href={`/admin/bookings/${b.id}`} className="grid gap-x-5 gap-y-1 py-3 hover:bg-tint md:grid-cols-[10rem_1fr_1.3fr_4rem_9.5rem] md:items-center md:px-2">
                 <span className="num flex items-center justify-between gap-2 font-bold md:block"><span>{formatDay(b.start)}<span className="font-medium md:block"><span className="md:hidden">, </span>{formatRange(b.start, b.end)}</span></span><span className="md:hidden"><StatusTag status={b.status} /></span></span>
                 <span className="leading-snug"><strong className="block">{b.name}</strong><span className="num text-base text-muted-foreground">{b.publicId}</span></span>
                 <span className="text-base leading-snug">{b.items}<span className="block text-muted-foreground">{b.mode === "home" ? `Home, ${b.pin}` : "Lab visit"}<span className="num md:hidden">, {rupees(b.total)}</span></span></span>

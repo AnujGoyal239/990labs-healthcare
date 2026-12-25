@@ -62,3 +62,5 @@
 @font-face { font-family: "Hind Fallback"; font-weight: 600 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 94.59%; ascent-override: 111.53%; descent-override: 57.72%; line-gap-override: 0%; }
 @font-face { font-family: "Baloo 2 Fallback"; font-weight: 600 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 92.68%; ascent-override: 116.31%; descent-override: 56.54%; line-gap-override: 0%; }
 @font-face { font-family: "Anek Latin Fallback"; font-weight: 600 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 90.88%; ascent-override: 99.04%; descent-override: 22.01%; line-gap-override: 0%; }
+
+@media print { @page { margin: 12mm; } body { background: #fff; font-size: 0.9375rem; } }
