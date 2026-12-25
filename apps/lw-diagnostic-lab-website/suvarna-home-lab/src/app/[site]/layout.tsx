@@ -4,7 +4,7 @@ import { siteById, sites } from "../../../sites";
 import { SiteProvider } from "@/components/site/provider";
 import { fonts } from "@/lib/fonts";
 import { viewOf } from "@/lib/site-view";
-import { buildTheme, themeVars } from "@/lib/theme";
+import { buildTheme, themeVars } from "@990labs/core/lib/theme";
 import "../globals.css";
 
 type Props = { params: Promise<{ site: string }> };

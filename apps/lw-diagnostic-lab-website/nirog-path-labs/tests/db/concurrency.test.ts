@@ -1,8 +1,4 @@
-import fs from "node:fs";
-import net from "node:net";
-import os from "node:os";
-import path from "node:path";
-import EmbeddedPostgres from "embedded-postgres";
+import { startPostgres } from "@990labs/core/testing/postgres";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { brand } from "../../sites/index.ts";
@@ -14,25 +10,15 @@ import { moveBooking } from "../../src/server/portal.ts";
 import { homeRequest, openSlot } from "../helpers.ts";
 
 /** PGlite has one connection, so real races are tested on real PostgreSQL. */
-let pg: EmbeddedPostgres;
+let pg: Awaited<ReturnType<typeof startPostgres>>;
 let c: Connection;
-let dir: string;
-
-const freePort = () => new Promise<number>((ok) => {
-  const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address() as net.AddressInfo; s.close(() => ok(port)); });
-});
 
 beforeAll(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "lw-pg-"));
-  const port = await freePort();
-  pg = new EmbeddedPostgres({ databaseDir: path.join(dir, "data"), user: "postgres", password: "test", port, persistent: false, initdbFlags: ["--encoding=UTF8", "--locale=C"], onLog: () => {}, onError: () => {} });
-  await pg.initialise();
-  await pg.start();
-  await pg.createDatabase("lw");
-  c = await connect(`postgres://postgres:test@127.0.0.1:${port}/lw`);
+  pg = await startPostgres();
+  c = await connect(pg.url);
   await syncCatalogue(c.db);
 }, 90_000);
-afterAll(async () => { await c?.close(); await pg?.stop(); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }, 60_000);
+afterAll(async () => { await c?.close(); await pg?.stop(); }, 60_000);
 
 it("ten people racing for the last place produce one booking", async () => {
   for (let round = 0; round < 5; round++) {

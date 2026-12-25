@@ -1,26 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { SiteConfig } from "../../../sites/types";
-import { cn } from "@/lib/utils";
-import { groupHours } from "@/lib/hours";
+import { cn } from "cn";
+import { groupHours } from "@990labs/core/lib/hours";
 import { ContactLink } from "./contact";
-import { MobileMenu } from "./mobile-menu";
-
-export function DemoLabel({ site }: { site: SiteConfig }) {
-  if (!site.demo) return null;
-  return <p className="bg-foreground px-4 py-1 text-center text-sm text-background">Demo prepared by 990labs</p>;
-}
-
-export function Logo({ site }: { site: SiteConfig }) {
-  if (site.logo) return <Image src={site.logo.src} alt={site.name} width={site.logo.width} height={site.logo.height} className="h-9 w-auto" />;
-  const [first, ...rest] = site.name.split(" ");
-  return (
-    <span className="flex flex-col font-display leading-none font-bold text-brand-text">
-      <span className="text-[1.375rem] tracking-tight">{first}</span>{" "}
-      {rest.length > 0 && <span className="mt-0.5 text-[0.9375rem] font-medium text-foreground">{rest.join(" ")}</span>}
-    </span>
-  );
-}
+import { Logo } from "@990labs/core/site/brand";
+import { MobileMenu } from "@990labs/core/site/mobile-menu";
 
 const nav = [["Tests", "/tests"], ["Packages", "/packages"], ["Reports", "/reports"], ["About", "/about"], ["Contact", "/contact"]] as const;
 

@@ -1,0 +1,48 @@
+{
+  "name": "dw-muskan-dental-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "config": {
+    "port": "3004"
+  },
+  "scripts": {
+    "dev": "next dev -p 3004",
+    "build": "next build",
+    "start": "next start -p 3004",
+    "start:local": "node ../../../packages/core/start-local.mjs",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "seed": "node src/db/seed-cli.ts"
+  },
+  "dependencies": {
+    "@990labs/core": "*",
+    "@hookform/resolvers": "^7.0.29",
+    "cn": "^0.5.2",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.94.0",
+    "sonner": "^2.0.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

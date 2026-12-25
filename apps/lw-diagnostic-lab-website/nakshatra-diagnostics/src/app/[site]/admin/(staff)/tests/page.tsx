@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { siteById } from "../../../../../../sites";
 import { catalogue, testIds } from "../../../../../../sites/catalogue";
-import { PageHead } from "@/components/admin/parts";
+import { PageHead } from "@990labs/core/admin/parts";
 import { PriceLookup } from "@/components/admin/price-lookup";
 import { currentAdmin } from "@/server/session";
 

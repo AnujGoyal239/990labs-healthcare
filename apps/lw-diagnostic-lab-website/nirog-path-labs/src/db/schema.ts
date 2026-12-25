@@ -1,17 +1,13 @@
-import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { adminUser, site } from "@990labs/core/db/auth-schema";
+
+export { adminSession, adminUser, rateLimit, site } from "@990labs/core/db/auth-schema";
 
 const at = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
 const siteId = () => text("site_id").notNull().references(() => site.id, { onDelete: "cascade" });
 
 export type Mode = "home" | "lab";
 export type Status = "new" | "confirmed" | "collected" | "ready" | "cancelled";
-
-export const site = pgTable("site", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  config: jsonb("config").notNull(),
-  demo: boolean("demo").notNull(),
-});
 
 /** Copied from the brand's config file. Money is whole paise. */
 export const test = pgTable("test", {
@@ -46,20 +42,6 @@ export const slot = pgTable("slot", {
   /** Staff can stop new bookings for one time, for example on a holiday. */
   closed: boolean("closed").notNull().default(false),
 }, (t) => [uniqueIndex("slot_site_mode_start").on(t.siteId, t.mode, t.start)]);
-
-export const adminUser = pgTable("admin_user", {
-  id: text("id").primaryKey(),
-  siteId: siteId(),
-  email: text("email").notNull(),
-  passwordHash: text("password_hash").notNull(),
-}, (t) => [uniqueIndex("admin_site_email").on(t.siteId, t.email)]);
-
-export const adminSession = pgTable("admin_session", {
-  tokenHash: text("token_hash").primaryKey(),
-  siteId: siteId(),
-  adminId: text("admin_id").notNull().references(() => adminUser.id, { onDelete: "cascade" }),
-  expiresAt: at("expires_at").notNull(),
-});
 
 export const booking = pgTable("booking", {
   id: text("id").primaryKey(),
@@ -110,8 +92,3 @@ export const statusEvent = pgTable("status_event", {
   createdAt: at("created_at").notNull().defaultNow(),
 }, (t) => [index("status_event_booking").on(t.bookingId)]);
 
-export const rateLimit = pgTable("rate_limit", {
-  key: text("key").primaryKey(),
-  windowStart: at("window_start").notNull(),
-  count: integer("count").notNull(),
-});

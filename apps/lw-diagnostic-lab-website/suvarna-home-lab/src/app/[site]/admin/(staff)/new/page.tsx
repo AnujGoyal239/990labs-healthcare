@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { NewBooking } from "@/components/admin/new-booking";
-import { PageHead } from "@/components/admin/parts";
+import { PageHead } from "@990labs/core/admin/parts";
 import { getDb } from "@/db/client";
 import { patientDetail } from "@/server/portal";
 import { currentAdmin } from "@/server/session";

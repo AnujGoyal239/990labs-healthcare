@@ -7,11 +7,11 @@ import { CategoryTiles } from "@/components/site/category-tiles";
 import { Journey } from "@/components/site/journey";
 import { PackagePanels } from "@/components/site/package-panels";
 import { HomeArt, LabArt } from "@/components/site/place-art";
-import { buttonVariants } from "@/components/ui/button";
-import { groupHours } from "@/lib/hours";
-import { rupees } from "@/lib/money";
+import { buttonVariants } from "@990labs/core/ui/button";
+import { groupHours } from "@990labs/core/lib/hours";
+import { rupees } from "@990labs/core/lib/money";
 import { viewOf } from "@/lib/site-view";
-import { formatClock } from "@/lib/time";
+import { formatClock } from "@990labs/core/lib/time";
 
 const heroes: Record<HeroLayout, typeof RackHero> = { rack: RackHero, prices: PricesHero, slots: SlotsHero };
 

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { siteById } from "../../../../../sites";
 import { ContactLink } from "@/components/site/contact";
-import { PageIntro } from "@/components/site/page-intro";
+import { PageIntro } from "@990labs/core/site/page-intro";
 import { ReportForm } from "@/components/site/report-form";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@990labs/core/ui/button";
 import { DEMO_REPORT_CODE, demoReportId } from "@/lib/demo-report";
 
 export const metadata: Metadata = { title: "Reports", description: "Open your report with your booking ID and access code." };

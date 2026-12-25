@@ -2,8 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 import type { SiteConfig } from "../../sites/types.ts";
 import { DEMO_REPORT_CODE, WATERMARK, demoReportId } from "../lib/demo-report.ts";
-import { keyed, sha256 } from "../lib/secrets.ts";
-import { hexToRgb } from "../lib/theme.ts";
+import { keyed, sha256 } from "@990labs/core/lib/secrets";
+import { hexToRgb } from "@990labs/core/lib/theme";
 
 const same = (a: string, b: string) => timingSafeEqual(Buffer.from(sha256(a)), Buffer.from(sha256(b)));
 

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { brand, sites } from "../../sites/index.ts";
 import { catalogue, testIds } from "../../sites/catalogue.ts";
-import { bookingSchema, mobileField, pinField } from "../../src/lib/booking-schema.ts";
-import { buildTheme, contrast } from "../../src/lib/theme.ts";
-import { indiaDay, indiaTime } from "../../src/lib/time.ts";
+import { mobileField } from "@990labs/core/lib/fields";
+import { bookingSchema, pinField } from "../../src/lib/booking-schema.ts";
+import { buildTheme, contrast } from "@990labs/core/lib/theme";
+import { indiaDay, indiaTime } from "@990labs/core/lib/time";
 import { homeRequest } from "../helpers.ts";
 
 it("accepts Indian mobile numbers with or without +91", () => {
@@ -22,27 +23,6 @@ it("checks PIN code, consent and home address", () => {
 it("uses the India calendar day", () => {
   expect(indiaDay(new Date("2026-12-26T19:00:00Z"))).toBe("2026-12-27");
   expect(indiaTime("2026-12-27", "00:30").toISOString()).toBe("2026-12-26T19:00:00.000Z");
-});
-
-describe("brand colours", () => {
-  const colours = ["#000000", "#ffffff", "#ff0000", "#00ff00", "#0000ff", "#ffff00", "#808080", "#f2a900", "#ffc0cb", ...sites.map((s) => s.colours.brand)];
-  for (let r = 0; r <= 255; r += 51) for (let g = 0; g <= 255; g += 51) for (let b = 0; b <= 255; b += 51)
-    colours.push("#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join(""));
-
-  it(`stay readable for ${colours.length} brand colours`, () => {
-    for (const brand of colours) {
-      const t = buildTheme({ brand });
-      expect(contrast(t.onBrand, t.brand), `label on ${brand}`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(t.onBrand, t.brandHover), `label on hover ${brand}`).toBeGreaterThanOrEqual(4.5);
-      for (const bg of [t.surface, t.background, t.tint, t.tintStrong]) {
-        expect(contrast(t.text, bg), `text ${brand}`).toBeGreaterThanOrEqual(7);
-        expect(contrast(t.muted, bg), `muted ${brand}`).toBeGreaterThanOrEqual(4.5);
-        expect(contrast(t.brandText, bg), `brand text ${brand}`).toBeGreaterThanOrEqual(4.5);
-        expect(contrast(t.focus, bg), `focus ${brand}`).toBeGreaterThanOrEqual(3);
-        expect(contrast(t.control, bg), `control ${brand}`).toBeGreaterThanOrEqual(3);
-      }
-    }
-  });
 });
 
 describe("brand files", () => {
@@ -64,7 +44,7 @@ describe("brand files", () => {
 
 it("lab visits stay inside each day's opening hours", async () => {
   const { slotsForDay } = await import("../../src/server/slots.ts");
-  const { formatRange } = await import("../../src/lib/time.ts");
+  const { formatRange } = await import("@990labs/core/lib/time");
   expect(slotsForDay(brand, "lab", "2026-12-27").at(-1)!.end.toISOString()).toBe("2026-12-27T07:30:00.000Z"); // Sunday, 1 pm
   expect(slotsForDay(brand, "lab", "2026-12-28")).toHaveLength(10);
   expect(slotsForDay({ ...brand, hours: [null, ...brand.hours.slice(1)] as never }, "lab", "2026-12-27")).toEqual([]);

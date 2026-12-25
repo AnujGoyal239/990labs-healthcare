@@ -5,5 +5,5 @@
   "tsx": true,
   "tailwind": { "config": "", "css": "src/app/globals.css", "baseColor": "neutral", "cssVariables": true, "prefix": "" },
   "iconLibrary": "lucide",
-  "aliases": { "components": "@/components", "utils": "@/lib/utils", "ui": "@/components/ui", "lib": "@/lib", "hooks": "@/hooks" }
+  "aliases": { "components": "@/components", "utils": "cn", "ui": "@990labs/core/ui", "lib": "@/lib", "hooks": "@/hooks" }
 }

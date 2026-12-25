@@ -7,15 +7,15 @@ import { useForm, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import { bookingSchema, type CartItem } from "@/lib/booking-schema";
 import { addItem, sameItem, searchTests, summarise } from "@/lib/cart";
-import { rupees } from "@/lib/money";
+import { rupees } from "@990labs/core/lib/money";
 import { useSite } from "@/components/site/provider";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldError, describe } from "@/components/ui/field";
-import { Input, inputClass } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
-import { send } from "./api";
-import { Panel } from "./parts";
+import { Button } from "@990labs/core/ui/button";
+import { Checkbox } from "@990labs/core/ui/checkbox";
+import { Field, FieldError, describe } from "@990labs/core/ui/field";
+import { Input, inputClass } from "@990labs/core/ui/input";
+import { cn } from "cn";
+import { send } from "@990labs/core/admin/api";
+import { Panel } from "@990labs/core/admin/parts";
 import { TimeChoice } from "./time-choice";
 
 interface Values { key: string; mode: "home" | "lab"; items: CartItem[]; slotId: string; name: string; age: string; mobile: string; consent: boolean; pin: string; address: string }

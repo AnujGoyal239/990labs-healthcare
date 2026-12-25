@@ -1,11 +1,12 @@
+import { siteById } from "../../../../../sites";
 import { getDb } from "@/db/client";
 import { bookingSchema } from "@/lib/booking-schema";
 import { createBooking } from "@/server/bookings";
-import { allow } from "@/server/rate-limit";
-import { clientAddress, json, sameOrigin, siteFrom } from "@/server/request";
+import { allow } from "@990labs/core/server/rate-limit";
+import { clientAddress, json, sameOrigin } from "@990labs/core/server/request";
 
 export async function POST(req: Request, { params }: { params: Promise<{ site: string }> }) {
-  const site = await siteFrom(params);
+  const site = siteById((await params).site);
   if (!site) return json({ problem: "not_found" }, 404);
   if (!sameOrigin(req)) return json({ problem: "origin", message: "Open the lab's website and try again." }, 403);
 

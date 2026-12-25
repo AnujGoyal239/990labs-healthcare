@@ -1,7 +1,7 @@
 # Nirog Path Labs
 
 A demo website for a diagnostic lab in Pune. Its home page opens with the tube rack.
-This folder is a complete website. It shares no code or data with the other two lab websites, so it can be deployed alone.
+This folder is a complete website. It has its own pages, data and deployment. Only general code, such as colours and staff login, comes from `packages/core`.
 
 Run these from the repository's main folder.
 

@@ -1,11 +1,14 @@
 import { and, asc, count, desc, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
 import { z } from "zod";
+import type { PersonList } from "@990labs/core/admin/patient-board";
+import { rupees } from "@990labs/core/lib/money";
+import { groupPeople, personKey } from "@990labs/core/lib/people";
+import { periodColumns, tally } from "@990labs/core/lib/stats";
+import type { Admin } from "@990labs/core/server/auth";
 import type { SiteConfig } from "../../sites/types.ts";
 import type { Db } from "../db/client.ts";
-import { adminSession, adminUser, booking, bookingItem, slot, statusEvent, type Mode } from "../db/schema.ts";
-import { checkPassword, hashPassword, sha256 } from "../lib/secrets.ts";
-import { addDays, formatDay, formatRange, indiaDay, indiaTime } from "../lib/time.ts";
-import type { Admin } from "./admin.ts";
+import { booking, bookingItem, slot, statusEvent, type Mode } from "../db/schema.ts";
+import { addDays, formatDay, formatRange, indiaDay, indiaTime } from "@990labs/core/lib/time";
 import { slotsForDay, stillBookable } from "./slots.ts";
 
 const itemNames = sql<string>`(select string_agg(${bookingItem.name}, ', ' order by ${bookingItem.name}) from ${bookingItem} where ${bookingItem.bookingId} = ${booking.id})`;
@@ -88,23 +91,14 @@ export async function moveBooking(db: Db, site: SiteConfig, admin: Admin, id: st
   });
 }
 
-/** A patient is one name with one mobile number, because families often share a phone. */
-export async function listPatients(db: Db, siteId: string, q = "", limit = 50) {
+export async function listPatients(db: Db, siteId: string, q = "", limit = 50): Promise<PersonList> {
   const rows = await visits(db).where(eq(booking.siteId, siteId)).orderBy(desc(slot.start), desc(booking.id));
-  const people = new Map<string, { id: string; name: string; age: number; mobile: string; bookings: number; last: Date; value: number }>();
-  for (const r of rows) {
-    const key = personKey(r);
-    const p = people.get(key);
-    const value = r.status === "cancelled" ? 0 : r.total;
-    if (p) { p.bookings++; p.value += value; } else people.set(key, { id: r.id, name: r.name, age: r.age, mobile: r.mobile, bookings: 1, last: r.start, value });
-  }
-  const text = q.trim().toLowerCase();
-  const digits = text.replace(/[\s-]/g, "").replace(/^\+91/, "");
-  const found = [...people.values()].filter((p) => !text || p.name.toLowerCase().includes(text) || (/^\d{3,}$/.test(digits) && p.mobile.includes(digits)));
-  return { matches: found.length, returning: found.filter((p) => p.bookings > 1).length, rows: found.slice(0, limit).map((p) => ({ ...p, last: p.last.toISOString() })) };
+  const found = groupPeople(rows, q);
+  return {
+    matches: found.length, returning: found.filter((p) => p.visits.length > 1).length,
+    rows: found.slice(0, limit).map(({ latest: p, visits: v }) => ({ id: p.id, name: p.name, detail: `${p.age} years, ${p.mobile}`, visits: v.length, last: p.start.toISOString(), aside: rupees(v.reduce((n, x) => n + (x.status === "cancelled" ? 0 : x.total), 0)) })),
+  };
 }
-export type PatientList = Awaited<ReturnType<typeof listPatients>>;
-const personKey = (p: { name: string; mobile: string }) => `${p.mobile}\n${p.name.trim().toLowerCase()}`;
 
 /** Opened by a booking's id, so no name or phone number appears in the web address. */
 export async function patientDetail(db: Db, siteId: string, bookingId: string) {
@@ -125,14 +119,7 @@ export async function insights(db: Db, site: SiteConfig, days: number, now = new
     .from(booking).innerJoin(slot, eq(slot.id, booking.slotId)).where(and(eq(booking.siteId, site.id), ...during(from, to)));
   const kept = all.filter((b) => b.status !== "cancelled");
   const items = kept.length ? await db.select({ name: bookingItem.name, n: count() }).from(bookingItem).where(inArray(bookingItem.bookingId, kept.map((b) => b.id))).groupBy(bookingItem.name).orderBy(desc(count()), asc(bookingItem.name)) : [];
-  // 90 days are shown as weeks, so every column stays wide enough to read and touch.
-  const step = days > 31 ? 7 : 1;
-  const columns = Array.from({ length: Math.ceil(days / step) }, (_, i) => {
-    const end = addDays(to, -step * (Math.ceil(days / step) - 1 - i));
-    const start = addDays(end, 1 - step);
-    return { start: start < from ? from : start, end, n: kept.filter((b) => { const d = indiaDay(b.start); return d >= start && d <= end; }).length };
-  });
-  const tally = (keys: string[]) => { const m = new Map<string, number>(); for (const k of keys) m.set(k, (m.get(k) ?? 0) + 1); return m; };
+  const columns = periodColumns(to, days, kept.map((b) => indiaDay(b.start)));
   const pins = tally(kept.filter((b) => b.mode === "home").map((b) => b.pin!));
   const starts = tally(kept.map((b) => new Date(b.start.getTime() + 330 * 60_000).toISOString().slice(11, 13)));
   return {
@@ -142,39 +129,3 @@ export async function insights(db: Db, site: SiteConfig, days: number, now = new
     hours: [...starts].sort(([a], [b]) => a.localeCompare(b)).map(([h, n]) => ({ hour: Number(h), n })),
   };
 }
-
-export const passwordField = z.string().min(12, "Use 12 characters or more").max(200, "Use 200 characters or fewer");
-export const emailField = z.email("Enter an email address, for example name@lab.in").max(200).transform((v) => v.toLowerCase());
-
-export const listStaff = (db: Db, siteId: string) => db.select({ id: adminUser.id, email: adminUser.email }).from(adminUser).where(eq(adminUser.siteId, siteId)).orderBy(asc(adminUser.email));
-
-export async function addStaff(db: Db, siteId: string, email: string, password: string): Promise<boolean> {
-  const made = await db.insert(adminUser).values({ id: crypto.randomUUID(), siteId, email, passwordHash: await hashPassword(password) }).onConflictDoNothing().returning({ id: adminUser.id });
-  return made.length === 1;
-}
-
-/** Nobody can remove themselves, so a lab always keeps at least one login. The person is logged out at once. */
-export async function removeStaff(db: Db, admin: Admin, id: string): Promise<boolean> {
-  if (id === admin.id) return false;
-  return db.transaction(async (tx) => {
-    // Locked in a fixed order, so two people cannot remove each other at the same moment.
-    const all = await tx.select({ id: adminUser.id }).from(adminUser).where(eq(adminUser.siteId, admin.siteId)).orderBy(asc(adminUser.id)).for("update");
-    if (!all.some((a) => a.id === admin.id) || !all.some((a) => a.id === id)) return false;
-    await tx.delete(adminUser).where(and(eq(adminUser.id, id), eq(adminUser.siteId, admin.siteId)));
-    return true;
-  });
-}
-
-/** Changing a password logs out every other device that used the old one. */
-export async function changePassword(db: Db, admin: Admin, current: string, next: string, token: string): Promise<boolean> {
-  const mine = and(eq(adminUser.id, admin.id), eq(adminUser.siteId, admin.siteId));
-  const [me] = await db.select().from(adminUser).where(mine);
-  if (!me || !(await checkPassword(current, me.passwordHash))) return false;
-  const passwordHash = await hashPassword(next);
-  await db.transaction(async (tx) => {
-    await tx.update(adminUser).set({ passwordHash }).where(mine);
-    await tx.delete(adminSession).where(and(eq(adminSession.adminId, admin.id), ne(adminSession.tokenHash, sha256(token))));
-  });
-  return true;
-}
-

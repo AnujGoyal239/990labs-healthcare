@@ -1,23 +1,25 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ChevronUp, LoaderCircle } from "lucide-react";
+import { ChevronUp } from "lucide-react";
 import * as m from "motion/react-m";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useForm, type UseFormReturn } from "react-hook-form";
+import { useForm } from "react-hook-form";
+import { uuid } from "@990labs/core/lib/uuid";
+import { DayPicker, NextButton, ReviewRow, StepBar, TextInput, TimesLoading, focusError } from "@990labs/core/site/steps";
 import { detailsSchema, pinField } from "@/lib/booking-schema";
 import { countTests } from "@/lib/cart";
-import { rupees } from "@/lib/money";
-import { formatDay, formatLongDay, formatRange, indiaDay, addDays } from "@/lib/time";
+import { rupees } from "@990labs/core/lib/money";
+import { formatLongDay, formatRange, indiaDay } from "@990labs/core/lib/time";
 import type { DayView } from "@/server/slots";
 import { useSlots } from "@/lib/use-slots";
-import { cn } from "@/lib/utils";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Drawer, DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
-import { Field, FieldError, describe } from "@/components/ui/field";
-import { Input, inputClass } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { cn } from "cn";
+import { Button, buttonVariants } from "@990labs/core/ui/button";
+import { Checkbox } from "@990labs/core/ui/checkbox";
+import { Drawer, DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from "@990labs/core/ui/drawer";
+import { Field, FieldError, describe } from "@990labs/core/ui/field";
+import { Input, inputClass } from "@990labs/core/ui/input";
+import { RadioGroup, RadioGroupItem } from "@990labs/core/ui/radio-group";
 import { ContactLink } from "@/components/site/contact";
 import { useCart, useSite } from "@/components/site/provider";
 import { PackageRow, TestFinder } from "@/components/site/test-list";
@@ -99,14 +101,7 @@ export function BookingFlow() {
     return null;
   };
 
-  const showError = (text: string) => {
-    setError(text);
-    requestAnimationFrame(() => {
-      const el = document.querySelector<HTMLElement>("[data-focus-on-error] input:not([aria-hidden]), [data-focus-on-error] button, [data-focus-on-error] [role=radio]");
-      el?.focus();
-      el?.scrollIntoView({ block: "center" });
-    });
-  };
+  const showError = (text: string) => { setError(text); focusError(); };
 
   async function next() {
     setProblem(null);
@@ -125,7 +120,7 @@ export function BookingFlow() {
     if (busy.current) return;
     busy.current = true;
     setSaving(true);
-    key.current ??= crypto.randomUUID?.() ?? uuid();
+    key.current ??= uuid();
     const v = form.getValues();
     let leaving = false;
     try {
@@ -161,13 +156,7 @@ export function BookingFlow() {
   return (
     <div className="wrap grid gap-x-16 pt-5 pb-36 md:grid-cols-[1fr_22rem] md:pt-10 md:pb-20">
       <div className="min-w-0">
-        <div className="flex min-h-11 items-center gap-2">
-          {index > 0 && <Button variant="ghost" size="sm" className="-ml-3" onClick={() => window.history.back()} disabled={saving}><ArrowLeft aria-hidden />Back</Button>}
-          <p className="text-base text-muted-foreground">Step {index + 1} of {steps.length}</p>
-          <span aria-hidden className="ml-auto flex w-28 gap-1">
-            {steps.map((s, i) => <span key={s} className="h-1.5 flex-1 overflow-hidden rounded-full bg-border"><span className={cn("block h-full origin-left bg-primary transition-transform duration-300", i > index && "scale-x-0")} /></span>)}
-          </span>
-        </div>
+        <StepBar index={index} total={steps.length} saving={saving} />
 
         <m.div key={step} initial={moved.current ? { x: forward ? 24 : -24 } : false} animate={{ x: 0 }} transition={{ duration: 0.22 }}>
           <h1 ref={heading} tabIndex={-1} className="heading mt-2 mb-5 outline-none">{titles[step]}</h1>
@@ -191,9 +180,9 @@ export function BookingFlow() {
 
           {step === "details" && (
             <form noValidate className="flex max-w-xl flex-col gap-5" onSubmit={(e) => { e.preventDefault(); void next(); }}>
-              <Text form={form} name="name" label="Patient's full name" autoComplete="name" />
-              <Text form={form} name="age" label="Age in years" inputMode="numeric" maxLength={3} className="[&_input]:w-28" />
-              <Text form={form} name="mobile" label="Mobile number" hint="The lab calls this number about the booking." type="tel" inputMode="tel" autoComplete="tel" maxLength={16} />
+              <TextInput form={form} name="name" label="Patient's full name" autoComplete="name" />
+              <TextInput form={form} name="age" label="Age in years" inputMode="numeric" maxLength={3} className="[&_input]:w-28" />
+              <TextInput form={form} name="mobile" label="Mobile number" hint="The lab calls this number about the booking." type="tel" inputMode="tel" autoComplete="tel" maxLength={16} />
               {mode === "home" && (
                 <Field id="address" label="Address for collection" hint={`House number, street and landmark in ${area?.name ?? site.city}, ${pin}`} error={form.formState.errors.address?.message}>
                   <textarea id="address" rows={3} autoComplete="street-address" className={cn(inputClass, "py-3")} aria-invalid={!!form.formState.errors.address} aria-describedby={describe("address", true, !!form.formState.errors.address)} {...form.register("address")} />
@@ -206,9 +195,9 @@ export function BookingFlow() {
           {step === "review" && (
             <div className="flex max-w-xl flex-col gap-6">
               <dl>
-                <Row label="When" onEdit={() => go("time")}>{chosen ? <>{formatLongDay(chosen.start)}<br />{formatRange(chosen.start, chosen.end)}</> : "Choose a time"}</Row>
-                <Row label="Where" onEdit={() => go("place")}>{mode === "home" ? <>Home collection<br />{form.getValues("address")}, {pin}</> : <>Lab visit<br />{site.address.join(", ")}</>}</Row>
-                <Row label="Patient" onEdit={() => go("details")}>{form.getValues("name")}, {form.getValues("age")} years<br /><span className="num">{form.getValues("mobile")}</span></Row>
+                <ReviewRow label="When" onEdit={() => go("time")}>{chosen ? <>{formatLongDay(chosen.start)}<br />{formatRange(chosen.start, chosen.end)}</> : "Choose a time"}</ReviewRow>
+                <ReviewRow label="Where" onEdit={() => go("place")}>{mode === "home" ? <>Home collection<br />{form.getValues("address")}, {pin}</> : <>Lab visit<br />{site.address.join(", ")}</>}</ReviewRow>
+                <ReviewRow label="Patient" onEdit={() => go("details")}>{form.getValues("name")}, {form.getValues("age")} years<br /><span className="num">{form.getValues("mobile")}</span></ReviewRow>
               </dl>
               <section aria-label="Price"><PriceLines /></section>
               <div data-focus-on-error={error ? "" : undefined}>
@@ -253,29 +242,6 @@ export function BookingFlow() {
         </div>
       </div>
     </div>
-  );
-}
-
-function NextButton({ label, saving, onClick, className }: { label: string; saving: boolean; onClick: () => void; className?: string }) {
-  return <Button className={className} aria-disabled={saving} onClick={() => { if (!saving) onClick(); }}>{saving && <LoaderCircle aria-hidden className="animate-spin" />}{label}</Button>;
-}
-
-function Row({ label, onEdit, children }: { label: string; onEdit: () => void; children: React.ReactNode }) {
-  return (
-    <div className="flex items-start gap-3 border-b py-3 first:border-t">
-      <dt className="w-16 shrink-0 text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 flex-1 font-medium break-words">{children}</dd>
-      <dd><button type="button" onClick={onEdit} className="-my-1.5 min-h-11 px-1 font-bold text-brand-text underline underline-offset-4">Change<span className="sr-only"> {label.toLowerCase()}</span></button></dd>
-    </div>
-  );
-}
-
-function Text({ form, name, label, hint, className, ...input }: { form: UseFormReturn<Details>; name: keyof Details; label: string; hint?: string } & Omit<React.ComponentProps<"input">, "form" | "name">) {
-  const error = form.formState.errors[name]?.message;
-  return (
-    <Field id={name} label={label} hint={hint} error={error} className={className}>
-      <Input id={name} aria-required aria-invalid={!!error} aria-describedby={describe(name, !!hint, !!error)} {...input} {...form.register(name)} />
-    </Field>
   );
 }
 
@@ -360,14 +326,7 @@ function TimeStep({ slots, error, onChange }: { slots: ReturnType<typeof useSlot
   const [picked, setPicked] = useState<string | null>(null);
   const today = indiaDay(new Date());
 
-  if (slots.status === "loading")
-    return (
-      <div aria-busy className="flex flex-col gap-5">
-        <p role="status" className="sr-only">Loading free times</p>
-        <div className="flex gap-2 overflow-hidden">{[0, 1, 2, 3, 4].map((i) => <span key={i} className="skeleton h-[4.75rem] w-[4.75rem] shrink-0" />)}</div>
-        <div className="grid grid-cols-2 gap-2">{[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className="skeleton h-14" />)}</div>
-      </div>
-    );
+  if (slots.status === "loading") return <TimesLoading />;
   if (slots.status !== "ready")
     return (
       <div role="alert" className="flex flex-col items-start gap-3 rounded-lg border-2 border-destructive bg-destructive-tint p-4">
@@ -385,22 +344,7 @@ function TimeStep({ slots, error, onChange }: { slots: ReturnType<typeof useSlot
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="group" aria-label="Day" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:px-0">
-        {slots.days.map((d) => {
-          const [wd, dm] = formatDay(`${d.day}T06:00:00Z`).split(", ");
-          const on = d.day === day.day;
-          return (
-            <button
-              key={d.day} type="button" aria-pressed={on} onClick={() => setPicked(d.day)}
-              className={cn("flex min-h-[4.75rem] w-[4.75rem] shrink-0 flex-col items-center justify-center rounded-lg border-2 text-base leading-tight transition-colors duration-150", on ? "border-primary bg-primary text-primary-foreground" : "border-transparent bg-surface shadow-[0_2px_0_var(--border)] hover:border-foreground")}
-            >
-              <span>{d.day === today ? "Today" : d.day === addDays(today, 1) ? "Tomorrow" : wd}</span>
-              <strong className="num">{dm}</strong>
-              {!free(d) && <span className="text-sm">{d.slots.length ? "Full" : "Closed"}</span>}
-            </button>
-          );
-        })}
-      </div>
+      <DayPicker today={today} value={day.day} onChange={setPicked} days={slots.days.map((d) => ({ day: d.day, note: free(d) ? undefined : d.slots.length ? "Full" : "Closed" }))} />
 
       <div data-focus-on-error={error ? "" : undefined}>
         {error && <div className="mb-3"><FieldError id="time-error">{error}</FieldError></div>}
@@ -433,13 +377,4 @@ function TimeStep({ slots, error, onChange }: { slots: ReturnType<typeof useSlot
       <p className="text-base text-muted-foreground">{mode === "home" ? `${site.shortName} comes to you during the hour you choose.` : "Come to the lab at any point in the hour you choose."}</p>
     </div>
   );
-}
-
-/** For phones on a plain http address, where the browser hides crypto.randomUUID. */
-function uuid() {
-  const b = crypto.getRandomValues(new Uint8Array(16));
-  b[6] = (b[6]! & 15) | 64;
-  b[8] = (b[8]! & 63) | 128;
-  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }

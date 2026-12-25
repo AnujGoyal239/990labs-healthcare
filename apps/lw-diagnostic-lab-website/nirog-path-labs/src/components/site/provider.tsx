@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
-import { LazyMotion, MotionConfig, domAnimation } from "motion/react";
-import { Toaster, toast } from "sonner";
+import { PageFrame } from "@990labs/core/site/frame";
+import { toast } from "sonner";
 import type { CartItem } from "@/lib/booking-schema";
 import { addItem, sameItem, summarise } from "@/lib/cart";
 import type { SiteView } from "@/lib/site-view";
@@ -54,14 +54,5 @@ export function useCart() {
 }
 
 export function SiteProvider({ view, children }: { view: SiteView; children: React.ReactNode }) {
-  return (
-    <Ctx.Provider value={view}>
-      <LazyMotion features={domAnimation} strict>
-        <MotionConfig reducedMotion="user" transition={{ duration: 0.2, ease: [0.2, 0.7, 0.3, 1] }}>
-          {children}
-          <Toaster position="top-center" toastOptions={{ style: { background: "var(--text)", color: "var(--surface)", border: 0, borderRadius: "var(--radius)", fontFamily: "inherit", fontSize: "1rem" } }} />
-        </MotionConfig>
-      </LazyMotion>
-    </Ctx.Provider>
-  );
+  return <Ctx.Provider value={view}><PageFrame>{children}</PageFrame></Ctx.Provider>;
 }

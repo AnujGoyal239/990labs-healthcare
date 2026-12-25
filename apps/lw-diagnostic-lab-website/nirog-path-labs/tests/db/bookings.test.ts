@@ -6,7 +6,7 @@ import { booking, bookingItem, slot, statusEvent, test as testTable } from "../.
 import { DEMO_BOOKINGS, seed } from "../../src/db/seed.ts";
 import { syncCatalogue } from "../../src/db/sync.ts";
 import { createBooking, getBookingByToken } from "../../src/server/bookings.ts";
-import { allow } from "../../src/server/rate-limit.ts";
+import { allow } from "@990labs/core/server/rate-limit";
 import { getAvailability } from "../../src/server/slots.ts";
 import { homeRequest, openSlot, other } from "../helpers.ts";
 

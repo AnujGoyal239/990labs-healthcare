@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { json, readJson } from "@/server/request";
+import { json, readJson } from "@990labs/core/server/request";
 import { staffOnly } from "@/server/session";
 import { getAvailability } from "@/server/slots";
 

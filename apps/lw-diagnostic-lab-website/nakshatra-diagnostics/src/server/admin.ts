@@ -1,40 +1,12 @@
-import { and, asc, count, desc, eq, gt, gte, ilike, inArray, lt, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ilike, inArray, lt, ne, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
+import type { Admin } from "@990labs/core/server/auth";
 import type { Db } from "../db/client.ts";
-import { adminSession, adminUser, booking, bookingItem, slot, statusEvent, type Status } from "../db/schema.ts";
-import { checkPassword, hashPassword, randomToken, sha256 } from "../lib/secrets.ts";
+import { adminUser, booking, bookingItem, slot, statusEvent, type Status } from "../db/schema.ts";
 import { canChange } from "../lib/status.ts";
-import { addDays, indiaDay, indiaTime } from "../lib/time.ts";
+import { addDays, indiaDay, indiaTime } from "@990labs/core/lib/time";
+import { likeText, phoneDigits } from "@990labs/core/lib/people";
 import { statusToken } from "./bookings.ts";
-
-export const SESSION_HOURS = 12;
-export interface Admin { id: string; email: string; siteId: string }
-
-let dummy: Promise<string> | undefined;
-
-/** Unknown emails take as long as wrong passwords, so nobody can test which emails exist. */
-export async function login(db: Db, siteId: string, email: string, password: string, now = new Date()): Promise<string | null> {
-  const [user] = await db.select().from(adminUser).where(and(eq(adminUser.siteId, siteId), eq(adminUser.email, email.trim().toLowerCase())));
-  dummy ??= hashPassword("no such user");
-  const ok = await checkPassword(password, user?.passwordHash ?? (await dummy));
-  if (!user || !ok) return null;
-  const token = randomToken();
-  await db.delete(adminSession).where(lt(adminSession.expiresAt, now));
-  await db.insert(adminSession).values({ tokenHash: sha256(token), siteId, adminId: user.id, expiresAt: new Date(now.getTime() + SESSION_HOURS * 3_600_000) });
-  return token;
-}
-
-export async function adminFromToken(db: Db, siteId: string, token: string | undefined, now = new Date()): Promise<Admin | null> {
-  if (!token) return null;
-  const [row] = await db
-    .select({ id: adminUser.id, email: adminUser.email, siteId: adminUser.siteId })
-    .from(adminSession)
-    .innerJoin(adminUser, eq(adminUser.id, adminSession.adminId))
-    .where(and(eq(adminSession.tokenHash, sha256(token)), eq(adminSession.siteId, siteId), eq(adminUser.siteId, siteId), gt(adminSession.expiresAt, now)));
-  return row ?? null;
-}
-
-export const logout = (db: Db, token: string) => db.delete(adminSession).where(eq(adminSession.tokenHash, sha256(token)));
 
 export const filterSchema = z.object({
   q: z.string().trim().max(80).default(""),
@@ -54,9 +26,8 @@ export async function listBookings(db: Db, siteId: string, f: Filter, now = new 
   if (f.mode) where.push(eq(booking.mode, f.mode));
   if (f.date) where.push(...dayRange(f.date));
   if (f.q) {
-    const like = (v: string) => `%${v.replace(/[\\%_]/g, "\\$&")}%`;
-    const digits = f.q.replace(/[\s-]/g, "").replace(/^\+91/, "");
-    where.push(or(ilike(booking.patientName, like(f.q)), ilike(booking.publicId, like(f.q)), /^\d{3,}$/.test(digits) ? ilike(booking.patientMobile, like(digits)) : undefined));
+    const digits = phoneDigits(f.q);
+    where.push(or(ilike(booking.patientName, likeText(f.q)), ilike(booking.publicId, likeText(f.q)), digits ? ilike(booking.patientMobile, likeText(digits)) : undefined));
   }
   const today = indiaDay(now);
   const visit = and(eq(booking.siteId, siteId), ...dayRange(today), ne(booking.status, "cancelled"));

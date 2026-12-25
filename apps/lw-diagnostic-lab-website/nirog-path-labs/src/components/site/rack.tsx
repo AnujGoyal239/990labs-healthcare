@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { tubes } from "../../../sites/catalogue";
 import { tubeOrder } from "@/lib/site-view";
 import { countContainers, countTests } from "@/lib/cart";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { useCart, useSite } from "./provider";
 import { Tube } from "./tube";
 

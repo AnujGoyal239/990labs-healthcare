@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { siteById } from "../../../../../sites";
-import { PageIntro } from "@/components/site/page-intro";
+import { PageIntro } from "@990labs/core/site/page-intro";
 import { PackagePanels } from "@/components/site/package-panels";
 
 export const metadata: Metadata = { title: "Packages", description: "Common tests together at a lower price. See what each package includes." };

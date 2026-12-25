@@ -1,14 +1,14 @@
 import { FlaskConical, House, IndianRupee, Inbox } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AutoRefresh } from "@/components/admin/auto-refresh";
-import { ColumnChart } from "@/components/admin/charts";
+import { AutoRefresh } from "@990labs/core/admin/auto-refresh";
+import { ColumnChart } from "@990labs/core/admin/charts";
 import { NextStatus } from "@/components/admin/booking-actions";
-import { Empty, PageHead, Panel, Stat } from "@/components/admin/parts";
+import { Empty, PageHead, Panel, Stat } from "@990labs/core/admin/parts";
 import { StatusTag } from "@/components/admin/status-tag";
 import { getDb } from "@/db/client";
-import { rupees } from "@/lib/money";
-import { formatDay, formatLongDay, formatRange, indiaTime } from "@/lib/time";
+import { rupees } from "@990labs/core/lib/money";
+import { formatDay, formatLongDay, formatRange, indiaTime } from "@990labs/core/lib/time";
 import { dashboard, type Visit } from "@/server/portal";
 import { currentAdmin } from "@/server/session";
 

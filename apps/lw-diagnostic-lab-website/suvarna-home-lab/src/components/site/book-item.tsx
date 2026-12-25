@@ -1,8 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { rupees } from "@/lib/money";
+import { rupees } from "@990labs/core/lib/money";
 import { sameItem } from "@/lib/cart";
-import { Button } from "@/components/ui/button";
+import { Button } from "@990labs/core/ui/button";
 import { useCart } from "./provider";
 
 /** Price with one clear next step. */

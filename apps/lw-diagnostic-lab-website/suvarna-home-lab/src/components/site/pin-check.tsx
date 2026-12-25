@@ -6,9 +6,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { pinField } from "@/lib/booking-schema";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Field, describe } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Button, buttonVariants } from "@990labs/core/ui/button";
+import { Field, describe } from "@990labs/core/ui/field";
+import { Input } from "@990labs/core/ui/input";
 import { useCart, useSite } from "./provider";
 
 export function PinCheck() {

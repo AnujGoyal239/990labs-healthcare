@@ -4,9 +4,9 @@ import { FileText, LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Field, FieldError, describe } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Button, buttonVariants } from "@990labs/core/ui/button";
+import { Field, FieldError, describe } from "@990labs/core/ui/field";
+import { Input } from "@990labs/core/ui/input";
 
 const schema = z.object({ id: z.string().trim().min(1, "Enter the booking ID"), code: z.string().trim().min(1, "Enter the access code") });
 

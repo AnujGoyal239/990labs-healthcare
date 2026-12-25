@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { siteById } from "../../../../../sites";
-import { PageIntro } from "@/components/site/page-intro";
+import { PageIntro } from "@990labs/core/site/page-intro";
 import { TestFinder } from "@/components/site/test-list";
 
 export const metadata: Metadata = { title: "Tests and prices", description: "Search every test by name, see the price and when the report is ready." };

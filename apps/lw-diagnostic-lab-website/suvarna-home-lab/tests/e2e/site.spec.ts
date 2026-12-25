@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { brand as s } from "../../sites/index";
-import { rupees } from "../../src/lib/money";
+import { rupees } from "@990labs/core/lib/money";
 import { accessible } from "./helpers";
 
 const pages = ["/", "/tests", "/tests/fbs", "/packages", "/book", "/reports", "/about", "/contact", "/privacy", "/terms", "/admin/login"];

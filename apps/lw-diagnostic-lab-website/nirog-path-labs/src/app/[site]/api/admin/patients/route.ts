@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { listPatients } from "@/server/portal";
-import { json, readJson } from "@/server/request";
+import { json, readJson } from "@990labs/core/server/request";
 import { staffOnly } from "@/server/session";
 
 const input = z.object({ q: z.string().trim().max(80), limit: z.number().int().min(1).max(500) });

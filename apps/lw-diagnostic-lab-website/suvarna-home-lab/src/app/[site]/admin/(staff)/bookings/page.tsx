@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { BookingBoard } from "@/components/admin/board";
-import { PageHead } from "@/components/admin/parts";
+import { PageHead } from "@990labs/core/admin/parts";
 import { getDb } from "@/db/client";
 import { filterSchema, listBookings, noFilter } from "@/server/admin";
 import { currentAdmin } from "@/server/session";

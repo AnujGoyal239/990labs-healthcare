@@ -3,7 +3,7 @@ import { categories } from "../../../sites/catalogue";
 import type { CategoryId } from "../../../sites/types";
 import { countTests } from "@/lib/cart";
 import type { SiteView } from "@/lib/site-view";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { CategoryArt, categoryColour } from "./category-art";
 
 /** Picture buttons for people who know the concern, not the test name. */

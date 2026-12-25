@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { brand } from "../../sites/index";
-import { rupees } from "../../src/lib/money";
+import { rupees } from "@990labs/core/lib/money";
 import { SIGNED_IN, accessible } from "./helpers";
 
 test.use({ storageState: SIGNED_IN });

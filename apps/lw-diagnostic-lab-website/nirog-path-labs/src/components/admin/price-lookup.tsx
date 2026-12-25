@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
 import { searchTests } from "@/lib/cart";
-import { rupees } from "@/lib/money";
+import { rupees } from "@990labs/core/lib/money";
 import { TubeMark } from "@/components/site/tube";
 import { useSite } from "@/components/site/provider";
-import { inputClass } from "@/components/ui/input";
-import { Empty } from "./parts";
+import { inputClass } from "@990labs/core/ui/input";
+import { Empty } from "@990labs/core/admin/parts";
 
 export function PriceLookup({ facts }: { facts: Record<string, { sample: string; preparation: string }> }) {
   const site = useSite();

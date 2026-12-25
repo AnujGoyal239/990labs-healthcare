@@ -3,7 +3,7 @@ import * as m from "motion/react-m";
 import Image from "next/image";
 import { useState } from "react";
 import type { Photo } from "../../../sites/types";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { ReportArt } from "./place-art";
 
 export interface JourneyStep { title: string; text: string; photo: Photo | null }

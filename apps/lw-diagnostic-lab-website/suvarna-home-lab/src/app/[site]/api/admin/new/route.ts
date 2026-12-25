@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { booking } from "@/db/schema";
 import { bookingSchema } from "@/lib/booking-schema";
 import { createBooking } from "@/server/bookings";
-import { json, readJson } from "@/server/request";
+import { json, readJson } from "@990labs/core/server/request";
 import { staffOnly } from "@/server/session";
 
 /** Staff book for a patient. The same price, place and slot rules apply as on the website. */

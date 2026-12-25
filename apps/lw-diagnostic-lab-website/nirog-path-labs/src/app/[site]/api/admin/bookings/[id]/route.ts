@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { changeStatus, saveNote } from "@/server/admin";
 import { moveBooking } from "@/server/portal";
-import { json, readJson } from "@/server/request";
+import { json, readJson } from "@990labs/core/server/request";
 import { staffOnly } from "@/server/session";
 
 const status = z.enum(["new", "confirmed", "collected", "ready", "cancelled"]);

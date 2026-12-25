@@ -1,16 +1,7 @@
+import { mobileField, nameField } from "@990labs/core/lib/fields";
 import { z } from "zod";
 
-/** Used by both the form and the server, so the rules always match. */
-
-export const mobileField = z
-  .string()
-  .trim()
-  .transform((v) => v.replace(/[\s-]/g, "").replace(/^\+91/, ""))
-  .refine((v) => /^[6-9]\d{9}$/.test(v), "Enter a 10-digit mobile number that starts with 6, 7, 8 or 9");
-
 export const pinField = z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a 6-digit PIN code");
-
-export const nameField = z.string().trim().min(2, "Enter the patient's full name").max(80, "Use 80 characters or fewer");
 
 export const ageField = z
   .string()

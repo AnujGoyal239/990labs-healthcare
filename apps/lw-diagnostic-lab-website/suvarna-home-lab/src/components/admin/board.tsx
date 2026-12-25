@@ -1,51 +1,20 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
-import { rupees } from "@/lib/money";
+import { useList } from "@990labs/core/admin/use-list";
+import { rupees } from "@990labs/core/lib/money";
 import { statusLabel } from "@/lib/status";
-import { formatDay, formatRange } from "@/lib/time";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { inputClass } from "@/components/ui/input";
+import { formatDay, formatRange } from "@990labs/core/lib/time";
+import { cn } from "cn";
+import { Button } from "@990labs/core/ui/button";
+import { inputClass } from "@990labs/core/ui/input";
 import type { BookingList, Filter } from "@/server/admin";
-import { send } from "./api";
 import { StatusTag } from "./status-tag";
 
 const EMPTY: Filter = { q: "", date: "", status: "", mode: "", limit: 50 };
-const EVERY = 15_000;
 
 export function BookingBoard({ first, status = "" }: { first: BookingList; status?: Filter["status"] }) {
-  const [list, setList] = useState(first);
-  const [filter, setFilter] = useState<Filter>({ ...EMPTY, status });
-  const [problem, setProblem] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const call = useRef(0);
-  const fresh = useRef(first.summary.new);
-
-  const load = useCallback(async (f: Filter) => {
-    const n = ++call.current;
-    const r = await send<BookingList>("/api/admin/bookings", f);
-    if (n !== call.current) return; // A newer request already answered.
-    setLoading(false);
-    if (!r.ok) return setProblem(r.message);
-    setProblem(null);
-    setList(r.data);
-    const more = r.data.summary.new - fresh.current;
-    fresh.current = r.data.summary.new;
-    if (more > 0) toast(more === 1 ? "1 new booking" : `${more} new bookings`);
-  }, []);
-
-  // Typing waits a moment. Then the list checks for new bookings every 15 seconds.
-  useEffect(() => {
-    const soon = setTimeout(() => void load(filter), 250);
-    const timer = setInterval(() => { if (!document.hidden) void load(filter); }, EVERY);
-    const back = () => { if (!document.hidden) void load(filter); };
-    document.addEventListener("visibilitychange", back);
-    return () => { clearTimeout(soon); clearInterval(timer); document.removeEventListener("visibilitychange", back); };
-  }, [filter, load]);
-
-  const set = (p: Partial<Filter>) => { setLoading(true); setFilter((f) => ({ ...f, limit: 50, ...p })); };
+  const { list, filter, set: change, problem, loading, retry } = useList<BookingList, Filter>({ path: "/api/admin/bookings", first, start: { ...EMPTY, status }, waiting: (l) => l.summary.new, noun: "booking" });
+  const set = (p: Partial<Filter>) => change({ limit: 50, ...p });
   const active = !!(filter.q || filter.date || filter.status || filter.mode);
   const cards: [string, number, Partial<Filter>][] = [
     ["New, to confirm", list.summary.new, { status: "new" }],
@@ -79,7 +48,7 @@ export function BookingBoard({ first, status = "" }: { first: BookingList; statu
         <p role="status" className="text-base text-muted-foreground">{loading ? "Finding bookings" : `${list.matches} ${list.matches === 1 ? "booking" : "bookings"}, newest first`}</p>
         {active && <Button variant="link" size="sm" className="px-0" onClick={() => set(EMPTY)}>Clear filters</Button>}
       </div>
-      {problem && <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-destructive bg-destructive-tint p-3"><p>{problem} The list below may be out of date.</p><Button size="sm" variant="outline" onClick={() => load(filter)}>Try again</Button></div>}
+      {problem && <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-destructive bg-destructive-tint p-3"><p>{problem} The list below may be out of date.</p><Button size="sm" variant="outline" onClick={retry}>Try again</Button></div>}
 
       {list.rows.length ? (
         <ul className="border-t">

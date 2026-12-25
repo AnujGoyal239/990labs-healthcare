@@ -1,10 +1,7 @@
 "use client";
-import { Copy } from "lucide-react";
 import * as m from "motion/react-m";
 import { useEffect } from "react";
-import { toast } from "sonner";
 import { catalogue, type TestId } from "../../../sites/catalogue";
-import { Button } from "@/components/ui/button";
 import { useCart, useSite } from "@/components/site/provider";
 import { Tube } from "@/components/site/tube";
 import { tubeOrder } from "@/lib/site-view";
@@ -34,16 +31,4 @@ export function DoneRack({ ids }: { ids: TestId[] }) {
       <div className="h-2.5 rounded-b-md bg-primary/85" />
     </div>
   );
-}
-
-export function CopyLink() {
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.origin + window.location.pathname);
-      toast("Link copied. Use it to check your booking later.");
-    } catch {
-      toast("Copying is blocked here. Save this page as a bookmark instead.");
-    }
-  };
-  return <Button onClick={copy}><Copy aria-hidden />Copy the link to this page</Button>;
 }

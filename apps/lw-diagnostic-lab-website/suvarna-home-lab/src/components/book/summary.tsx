@@ -1,7 +1,7 @@
 "use client";
 import { X } from "lucide-react";
 import { countContainers, countTests } from "@/lib/cart";
-import { rupees } from "@/lib/money";
+import { rupees } from "@990labs/core/lib/money";
 import { useCart } from "@/components/site/provider";
 import { Rack } from "@/components/site/rack";
 import { Total } from "@/components/site/total";

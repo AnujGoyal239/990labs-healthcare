@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { countTests } from "@/lib/cart";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@990labs/core/ui/button";
 import { ContactLink } from "./contact";
 import { useCart } from "./provider";
 

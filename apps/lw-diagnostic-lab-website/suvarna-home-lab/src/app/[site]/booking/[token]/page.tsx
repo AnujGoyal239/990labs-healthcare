@@ -5,13 +5,15 @@ import { catalogue } from "../../../../../sites/catalogue";
 import type { TestId } from "../../../../../sites/catalogue";
 import { getDb } from "@/db/client";
 import type { Status } from "@/db/schema";
-import { ClearCart, CopyLink, DoneRack } from "@/components/book/done";
+import { ClearCart, DoneRack } from "@/components/book/done";
+import { CopyLink } from "@990labs/core/site/copy-link";
+import { Progress } from "@990labs/core/site/progress";
 import { ContactLink } from "@/components/site/contact";
-import { DemoLabel, Footer, Header } from "@/components/site/chrome";
-import { buttonVariants } from "@/components/ui/button";
-import { rupees } from "@/lib/money";
-import { formatDay, formatLongDay, formatRange, formatTime } from "@/lib/time";
-import { cn } from "@/lib/utils";
+import { DemoLabel } from "@990labs/core/site/brand";
+import { Footer, Header } from "@/components/site/chrome";
+import { buttonVariants } from "@990labs/core/ui/button";
+import { rupees } from "@990labs/core/lib/money";
+import { formatLongDay, formatRange } from "@990labs/core/lib/time";
 import { getBookingByToken } from "@/server/bookings";
 
 export const dynamic = "force-dynamic";
@@ -57,23 +59,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           {!cancelled && (
             <section className="mt-8" aria-labelledby="progress">
               <h2 id="progress" className="text-xl font-bold">Progress</h2>
-              <ol className="mt-4">
-                {flow.map((s, i) => {
-                  const done = i <= at;
-                  const event = b.events.find((e) => e.status === s);
-                  return (
-                    <li key={s} aria-current={i === at ? "step" : undefined} className="relative flex gap-4 pb-5 last:pb-0">
-                      {i < flow.length - 1 && <span aria-hidden className={cn("absolute top-6 bottom-0 left-[0.6875rem] w-0.5", i < at ? "bg-primary" : "bg-border")} />}
-                      <span aria-hidden className={cn("mt-0.5 size-6 shrink-0 rounded-full border-2", done ? "border-primary bg-primary" : "border-input bg-surface")} />
-                      <div className={done ? "" : "text-muted-foreground"}>
-                        <p className={cn("leading-snug", i === at && "font-bold")}>{labels[s][0]}<span className="sr-only">{done ? ", done" : ", not yet"}</span></p>
-                        {i === at && <p className="text-base">{labels[s][1]}</p>}
-                        {event && <p className="num text-base text-muted-foreground">{formatDay(event.at)}, {formatTime(event.at)}</p>}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
+              <Progress current={at} stages={flow.map((s) => ({ key: s, label: labels[s][0], text: labels[s][1], at: b.events.find((e) => e.status === s)?.at }))} />
             </section>
           )}
 
@@ -95,7 +81,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <p className="flex items-baseline justify-between pt-3 text-xl font-bold"><span>Total</span><span className="num">{rupees(b.total)}</span></p>
           <p className="mt-1 text-base text-muted-foreground">Pay at collection or at the lab.</p>
           <div className="mt-5 flex flex-col gap-2">
-            <CopyLink />
+            <CopyLink noun="booking" />
             <div className="grid grid-cols-2 gap-2">
               <ContactLink kind="call" className={buttonVariants({ variant: "outline", className: "px-2" })} />
               <ContactLink kind="whatsapp" text={`Hello ${site.name}, my booking ID is ${b.publicId}.`} className={buttonVariants({ variant: "outline", className: "px-2" })} />

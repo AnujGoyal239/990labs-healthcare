@@ -2,12 +2,12 @@ import { CalendarCheck, CircleX, House, IndianRupee } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { siteById } from "../../../../../../sites";
-import { BarList, ColumnChart } from "@/components/admin/charts";
-import { Empty, PageHead, Panel, Stat } from "@/components/admin/parts";
+import { BarList, ColumnChart } from "@990labs/core/admin/charts";
+import { Empty, PageHead, Panel, Stat } from "@990labs/core/admin/parts";
 import { getDb } from "@/db/client";
-import { rupees } from "@/lib/money";
-import { formatClock, formatDay, indiaTime } from "@/lib/time";
-import { cn } from "@/lib/utils";
+import { rupees } from "@990labs/core/lib/money";
+import { formatClock, formatDay, indiaTime } from "@990labs/core/lib/time";
+import { cn } from "cn";
 import { insights } from "@/server/portal";
 import { currentAdmin } from "@/server/session";
 

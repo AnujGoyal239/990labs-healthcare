@@ -4,10 +4,11 @@ import { brand } from "../../sites/index.ts";
 import { connect, type Connection } from "../../src/db/client.ts";
 import { booking, slot, statusEvent } from "../../src/db/schema.ts";
 import { DEMO_BOOKINGS, DEMO_PASSWORD, demoEmail, seed } from "../../src/db/seed.ts";
-import { indiaDay } from "../../src/lib/time.ts";
-import { adminFromToken, bookingDetail, login, type Admin } from "../../src/server/admin.ts";
+import { indiaDay } from "@990labs/core/lib/time";
+import { addStaff, adminFromToken, changePassword, listStaff, login, removeStaff, type Admin } from "@990labs/core/server/auth";
+import { bookingDetail } from "../../src/server/admin.ts";
 import { createBooking, getBookingByToken } from "../../src/server/bookings.ts";
-import { addStaff, changePassword, dashboard, daySchedule, insights, listPatients, listStaff, moveBooking, patientDetail, removeStaff, setClosed } from "../../src/server/portal.ts";
+import { dashboard, daySchedule, insights, listPatients, moveBooking, patientDetail, setClosed } from "../../src/server/portal.ts";
 import { getAvailability, slotsForDay } from "../../src/server/slots.ts";
 import { homeRequest, openSlot, other } from "../helpers.ts";
 
@@ -80,7 +81,7 @@ it("groups patients by name and phone, only inside one lab", async () => {
   await book(slotId, { name: "family one ", mobile: "6111111111" });
   await book(await openSlot(c.db, "home", brand, 25), { name: "Family Two", mobile: "6111111111" });
   const found = await listPatients(c.db, brand.id, "+91 61111 11111");
-  expect(found.rows.map((r) => [r.name.toLowerCase().trim(), r.bookings]).sort()).toEqual([["family one", 2], ["family two", 1]]);
+  expect(found.rows.map((r) => [r.name.toLowerCase().trim(), r.visits]).sort()).toEqual([["family one", 2], ["family two", 1]]);
   expect((await listPatients(c.db, other.id, "6111111111")).matches).toBe(0);
   expect(await patientDetail(c.db, other.id, mine.row.id)).toBeNull();
   expect(await patientDetail(c.db, brand.id, "nope")).toBeNull();

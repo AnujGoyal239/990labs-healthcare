@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "@990labs/core/styles.css";
+
+@theme inline {
+  --color-gum: var(--gum);
+  --color-mint: var(--mint);
+  --color-deep: var(--deep);
+  --color-on-deep: var(--on-deep);
+}
+
+/* Opening moment: the teeth rise into the gum line, from the middle outwards. Only transform moves, so nothing waits for it. */
+@keyframes come-in { from { transform: translateY(26px); } 70% { transform: translateY(-3px); } to { transform: none; } }
+.smile .tooth-in { animation: come-in 480ms cubic-bezier(0.3, 0.7, 0.3, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+.smile .move { transition: transform 280ms cubic-bezier(0.3, 0.7, 0.3, 1), opacity 200ms, fill 280ms; transform-box: fill-box; transform-origin: 50% 0; }
+.smile .wire { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 300ms ease-out; }
+.smile .wire.on { stroke-dashoffset: 0; }
+
+/* The close-up: a new drawing drops into place. */
+@keyframes set-down { from { transform: translateY(-18px) scale(0.96); } to { transform: none; } }
+.close-up { animation: set-down 260ms cubic-bezier(0.3, 0.7, 0.3, 1); }

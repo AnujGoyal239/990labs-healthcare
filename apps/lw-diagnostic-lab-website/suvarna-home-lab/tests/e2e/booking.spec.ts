@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { brand } from "../../sites/index";
-import { rupees } from "../../src/lib/money";
+import { rupees } from "@990labs/core/lib/money";
 import { accessible, next, times } from "./helpers";
 
 const total = rupees((brand.prices.fbs + brand.prices.cbc + brand.collectionFee) * 100);

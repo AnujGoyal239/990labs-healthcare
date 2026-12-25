@@ -1,6 +1,6 @@
 "use client";
 import * as m from "motion/react-m";
-import { rupees } from "@/lib/money";
+import { rupees } from "@990labs/core/lib/money";
 
 /** The new total drops into place so the change is noticed. */
 export function Total({ paise, className }: { paise: number; className?: string }) {

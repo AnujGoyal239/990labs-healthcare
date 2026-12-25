@@ -2,16 +2,17 @@
   "name": "990labs-healthcare",
   "private": true,
   "workspaces": [
-    "apps/*",
     "apps/lw-diagnostic-lab-website/*",
+    "apps/dw-dental-clinic-website/*",
     "packages/*"
   ],
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
-    "dev:lw": "node scripts/lw-all.mjs dev",
-    "start:lw": "node scripts/lw-all.mjs start:local",
+    "test:core": "npm run test -w @990labs/core && npm run typecheck -w @990labs/core",
+    "dev:lw": "node scripts/run-all.mjs lw dev",
+    "start:lw": "node scripts/run-all.mjs lw start:local",
     "build:lw": "npm run build:lw-nirog && npm run build:lw-nakshatra && npm run build:lw-suvarna",
     "test:lw": "npm run test:lw-nirog && npm run test:lw-nakshatra && npm run test:lw-suvarna",
     "typecheck:lw": "npm run typecheck:lw-nirog && npm run typecheck:lw-nakshatra && npm run typecheck:lw-suvarna",
@@ -33,6 +34,24 @@
     "start:lw-suvarna": "npm run start:local -w lw-suvarna-home-lab",
     "test:lw-suvarna": "npm run test -w lw-suvarna-home-lab",
     "typecheck:lw-suvarna": "npm run typecheck -w lw-suvarna-home-lab",
-    "seed:lw-suvarna": "npm run seed -w lw-suvarna-home-lab"
+    "seed:lw-suvarna": "npm run seed -w lw-suvarna-home-lab",
+    "dev:dw": "node scripts/run-all.mjs dw dev",
+    "start:dw": "node scripts/run-all.mjs dw start:local",
+    "build:dw": "npm run build:dw-muskan && npm run build:dw-neelam",
+    "test:dw": "npm run test:dw-muskan && npm run test:dw-neelam",
+    "typecheck:dw": "npm run typecheck:dw-muskan && npm run typecheck:dw-neelam",
+    "seed:dw": "npm run seed:dw-muskan && npm run seed:dw-neelam",
+    "dev:dw-muskan": "npm run dev -w dw-muskan-dental-studio",
+    "build:dw-muskan": "npm run build -w dw-muskan-dental-studio",
+    "start:dw-muskan": "npm run start:local -w dw-muskan-dental-studio",
+    "test:dw-muskan": "npm run test -w dw-muskan-dental-studio",
+    "typecheck:dw-muskan": "npm run typecheck -w dw-muskan-dental-studio",
+    "seed:dw-muskan": "npm run seed -w dw-muskan-dental-studio",
+    "dev:dw-neelam": "npm run dev -w dw-neelam-dental-care",
+    "build:dw-neelam": "npm run build -w dw-neelam-dental-care",
+    "start:dw-neelam": "npm run start:local -w dw-neelam-dental-care",
+    "test:dw-neelam": "npm run test -w dw-neelam-dental-care",
+    "typecheck:dw-neelam": "npm run typecheck -w dw-neelam-dental-care",
+    "seed:dw-neelam": "npm run seed -w dw-neelam-dental-care"
   }
 }

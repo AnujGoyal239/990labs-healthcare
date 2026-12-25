@@ -1,13 +1,14 @@
+import { siteById } from "../../../../../sites";
 import { z } from "zod";
 import { getDb } from "@/db/client";
-import { allow } from "@/server/rate-limit";
+import { allow } from "@990labs/core/server/rate-limit";
 import { reportDetailsMatch, reportLink } from "@/server/report";
-import { clientAddress, json, readJson, sameOrigin, siteFrom } from "@/server/request";
+import { clientAddress, json, readJson, sameOrigin } from "@990labs/core/server/request";
 
 const input = z.object({ id: z.string().max(60), code: z.string().max(60) });
 
 export async function POST(req: Request, { params }: { params: Promise<{ site: string }> }) {
-  const site = await siteFrom(params);
+  const site = siteById((await params).site);
   if (!site?.demo) return json({ message: "Not found" }, 404);
   if (!sameOrigin(req)) return json({ message: "Open the lab's website and try again." }, 403);
   if (!(await allow(await getDb(), `report:${site.id}`, clientAddress(req.headers), 10, 10)))

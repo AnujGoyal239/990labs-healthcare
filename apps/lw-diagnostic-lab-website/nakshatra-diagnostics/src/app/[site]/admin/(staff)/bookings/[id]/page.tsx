@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CopyLink, MoveTime, NoteForm, PatientContact, StatusActions } from "@/components/admin/booking-actions";
+import { CopyStatusLink, NoteForm, PatientContact } from "@990labs/core/admin/record";
+import { siteById } from "../../../../../../../sites";
+import { MoveTime, StatusActions } from "@/components/admin/booking-actions";
 import { StatusTag } from "@/components/admin/status-tag";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@990labs/core/ui/button";
 import { getDb } from "@/db/client";
-import { rupees } from "@/lib/money";
+import { rupees } from "@990labs/core/lib/money";
 import { statusLabel } from "@/lib/status";
-import { formatDay, formatLongDay, formatRange, formatTime } from "@/lib/time";
+import { formatDay, formatLongDay, formatRange, formatTime } from "@990labs/core/lib/time";
 import { bookingDetail } from "@/server/admin";
 import { currentAdmin } from "@/server/session";
 
@@ -32,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ site: string;
           <StatusActions key={b.status} id={b.id} status={b.status} />
           {(b.status === "new" || b.status === "confirmed") && <MoveTime key={b.slotId} id={b.id} mode={b.mode} />}
           <dl className="border-t">{facts.map(([k, v]) => <div key={k} className="grid grid-cols-[5.5rem_1fr] gap-3 border-b py-2.5"><dt className="text-muted-foreground">{k}</dt><dd className="font-medium break-words">{v}</dd></div>)}</dl>
-          <div className="flex flex-wrap gap-2"><PatientContact mobile={b.mobile} publicId={b.publicId} /><CopyLink path={b.patientPath} /><Link href={`/admin/patients/${b.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>Patient history</Link></div>
+          <div className="flex flex-wrap gap-2"><PatientContact mobile={b.mobile} text={`Hello from ${siteById(site)?.name}. This is about your booking ${b.publicId}.`} /><CopyStatusLink path={b.patientPath} /><Link href={`/admin/patients/${b.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>Patient history</Link></div>
           <section aria-label="Price">
             <ul className="border-t">
               {b.items.map((i) => <li key={i.itemType + i.itemId} className="flex justify-between gap-3 border-b py-2.5"><span>{i.name}</span><span className="num">{rupees(i.price)}</span></li>)}
@@ -42,7 +44,7 @@ export default async function Page({ params }: { params: Promise<{ site: string;
           </section>
         </div>
         <div className="flex flex-col gap-8">
-          <NoteForm id={b.id} note={b.note} />
+          <NoteForm path={`/api/admin/bookings/${b.id}`} note={b.note} />
           <section>
             <h2 className="text-xl font-bold">History</h2>
             <ol className="mt-2 border-t">{b.events.map((e) => <li key={e.id} className="border-b py-2.5"><strong>{e.note ?? statusLabel[e.status]}</strong><span className="num block text-base text-muted-foreground">{formatDay(e.at)}, {formatTime(e.at)}, by {e.by ?? (e.status === "new" ? "the patient" : "a removed account")}</span></li>)}</ol>

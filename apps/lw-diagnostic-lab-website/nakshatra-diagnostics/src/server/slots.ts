@@ -2,7 +2,7 @@ import { and, eq, gte, lt, ne, sql } from "drizzle-orm";
 import type { SiteConfig } from "../../sites/types.ts";
 import type { Db } from "../db/client.ts";
 import { booking, slot, type Mode } from "../db/schema.ts";
-import { addDays, indiaDay, indiaTime, weekday } from "../lib/time.ts";
+import { addDays, indiaDay, indiaTime, weekday } from "@990labs/core/lib/time";
 
 export const DAYS_SHOWN = 7;
 export const slotId = (siteId: string, mode: Mode, start: Date) => `${siteId}.${mode}.${start.toISOString().slice(0, 16)}`;

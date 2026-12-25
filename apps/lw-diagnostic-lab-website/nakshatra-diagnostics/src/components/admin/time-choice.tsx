@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DayView } from "@/server/slots";
-import { formatDay, formatRange, indiaTime } from "@/lib/time";
-import { Button } from "@/components/ui/button";
-import { inputClass } from "@/components/ui/input";
-import { send } from "./api";
+import { formatDay, formatRange, indiaTime } from "@990labs/core/lib/time";
+import { Button } from "@990labs/core/ui/button";
+import { inputClass } from "@990labs/core/ui/input";
+import { send } from "@990labs/core/admin/api";
 
 /** Free times for the next 7 days, in one plain list. `fresh` changes to load the times again. */
 export function TimeChoice({ id, mode, value, onChange, invalid, describedBy, fresh = 0 }: { id: string; mode: "home" | "lab"; value: string; onChange: (slotId: string) => void; invalid?: boolean; describedBy?: string; fresh?: number }) {

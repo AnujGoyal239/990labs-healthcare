@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { siteById } from "../../../../../sites";
 import { ContactLink } from "@/components/site/contact";
-import { PageIntro } from "@/components/site/page-intro";
+import { PageIntro } from "@990labs/core/site/page-intro";
 import { HomeArt, LabArt } from "@/components/site/place-art";
 import { PinCheck } from "@/components/site/pin-check";
-import { buttonVariants } from "@/components/ui/button";
-import { groupHours } from "@/lib/hours";
+import { buttonVariants } from "@990labs/core/ui/button";
+import { groupHours } from "@990labs/core/lib/hours";
 
 export const metadata: Metadata = { title: "Contact and hours" };
 

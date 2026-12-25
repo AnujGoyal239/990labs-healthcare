@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { json, readJson } from "@/server/request";
+import { json, readJson } from "@990labs/core/server/request";
 import { setClosed } from "@/server/portal";
 import { staffOnly } from "@/server/session";
 

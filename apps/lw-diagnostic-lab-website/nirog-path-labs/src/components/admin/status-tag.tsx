@@ -1,6 +1,6 @@
 import type { Status } from "@/db/schema";
 import { statusLabel } from "@/lib/status";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 const look: Record<Status, string> = {
   new: "border-primary bg-primary text-primary-foreground",

@@ -2,7 +2,7 @@
 import * as m from "motion/react-m";
 import { tubes } from "../../../sites/catalogue";
 import type { TubeId } from "../../../sites/types";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 /** One collection tube, or the urine cup. It fills when a chosen test needs it. */
 export function Tube({ id, count, className }: { id: TubeId; count: number; className?: string }) {

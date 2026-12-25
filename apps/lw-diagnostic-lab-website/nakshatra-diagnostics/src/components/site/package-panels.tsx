@@ -3,9 +3,9 @@ import { Check, Plus } from "lucide-react";
 import Link from "next/link";
 import { tubes } from "../../../sites/catalogue";
 import { countContainers, sameItem } from "@/lib/cart";
-import { rupees } from "@/lib/money";
+import { rupees } from "@990labs/core/lib/money";
 import { tubeOrder, type PackageView } from "@/lib/site-view";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { useCart, useSite } from "./provider";
 import { Tube } from "./tube";
 

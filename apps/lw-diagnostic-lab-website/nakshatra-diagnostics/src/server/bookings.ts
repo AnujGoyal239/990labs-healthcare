@@ -1,11 +1,12 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { readableId, uniqueError } from "@990labs/core/server/ids";
 import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
 import type { SiteConfig } from "../../sites/types.ts";
 import type { Db } from "../db/client.ts";
 import { booking, bookingItem, slot, statusEvent, test, testPackage } from "../db/schema.ts";
 import { paise } from "../db/sync.ts";
 import type { BookingRequest } from "../lib/booking-schema.ts";
-import { keyed, sha256 } from "../lib/secrets.ts";
+import { keyed, sha256 } from "@990labs/core/lib/secrets";
 import { stillBookable } from "./slots.ts";
 
 export type BookingProblem = "slot_full" | "slot_closed" | "pin" | "home_not_allowed" | "items" | "already_saved";
@@ -13,9 +14,6 @@ export type BookingProblem = "slot_full" | "slot_closed" | "pin" | "home_not_all
 export type BookingResult =
   | { ok: true; token: string; publicId: string; repeated: boolean }
   | { ok: false; problem: BookingProblem; message: string; token?: string };
-
-const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const readableId = (prefix: string) => `${prefix}-` + Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
 
 /** The same request always gets the same link, so a retry can be answered safely. */
 export const statusToken = (siteId: string, key: string) => keyed("status-link", `${siteId}\n${key}`);
@@ -55,12 +53,6 @@ export async function priceItems(db: Db, site: SiteConfig, items: BookingRequest
   const fee = mode === "home" ? paise(site.collectionFee) : 0;
   return { lines, fee, total: lines.reduce((n, l) => n + l.price, 0) + fee };
 }
-
-const uniqueError = (e: unknown): string | null => {
-  for (let x = e as { code?: string; constraint?: string; cause?: unknown } | undefined; x; x = x.cause as typeof x)
-    if (x.code === "23505") return x.constraint ?? "";
-  return null;
-};
 
 /** Give `adminId` when staff book for a patient by phone or at the desk. */
 export async function createBooking(db: Db, site: SiteConfig, input: BookingRequest, now = new Date(), adminId: string | null = null): Promise<BookingResult> {

@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { siteById } from "../../../../../sites";
-import { PageIntro } from "@/components/site/page-intro";
-import { buttonVariants } from "@/components/ui/button";
+import { PageIntro } from "@990labs/core/site/page-intro";
+import { buttonVariants } from "@990labs/core/ui/button";
 
 export const metadata: Metadata = { title: "About the lab" };
 

@@ -6,7 +6,7 @@ import { catalogue, categories, testIds, tubes, type TestId } from "../../../../
 import { BookItem } from "@/components/site/book-item";
 import { CategoryArt, categoryColour } from "@/components/site/category-art";
 import { TubeMark } from "@/components/site/tube";
-import { rupees } from "@/lib/money";
+import { rupees } from "@990labs/core/lib/money";
 import { viewOf } from "@/lib/site-view";
 
 type Props = { params: Promise<{ site: string; slug: string }> };
