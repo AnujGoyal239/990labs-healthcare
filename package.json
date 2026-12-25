@@ -1,0 +1,38 @@
+{
+  "name": "990labs-healthcare",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "apps/lw-diagnostic-lab-website/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev:lw": "node scripts/lw-all.mjs dev",
+    "start:lw": "node scripts/lw-all.mjs start:local",
+    "build:lw": "npm run build:lw-nirog && npm run build:lw-nakshatra && npm run build:lw-suvarna",
+    "test:lw": "npm run test:lw-nirog && npm run test:lw-nakshatra && npm run test:lw-suvarna",
+    "typecheck:lw": "npm run typecheck:lw-nirog && npm run typecheck:lw-nakshatra && npm run typecheck:lw-suvarna",
+    "seed:lw": "npm run seed:lw-nirog && npm run seed:lw-nakshatra && npm run seed:lw-suvarna",
+    "dev:lw-nirog": "npm run dev -w lw-nirog-path-labs",
+    "build:lw-nirog": "npm run build -w lw-nirog-path-labs",
+    "start:lw-nirog": "npm run start:local -w lw-nirog-path-labs",
+    "test:lw-nirog": "npm run test -w lw-nirog-path-labs",
+    "typecheck:lw-nirog": "npm run typecheck -w lw-nirog-path-labs",
+    "seed:lw-nirog": "npm run seed -w lw-nirog-path-labs",
+    "dev:lw-nakshatra": "npm run dev -w lw-nakshatra-diagnostics",
+    "build:lw-nakshatra": "npm run build -w lw-nakshatra-diagnostics",
+    "start:lw-nakshatra": "npm run start:local -w lw-nakshatra-diagnostics",
+    "test:lw-nakshatra": "npm run test -w lw-nakshatra-diagnostics",
+    "typecheck:lw-nakshatra": "npm run typecheck -w lw-nakshatra-diagnostics",
+    "seed:lw-nakshatra": "npm run seed -w lw-nakshatra-diagnostics",
+    "dev:lw-suvarna": "npm run dev -w lw-suvarna-home-lab",
+    "build:lw-suvarna": "npm run build -w lw-suvarna-home-lab",
+    "start:lw-suvarna": "npm run start:local -w lw-suvarna-home-lab",
+    "test:lw-suvarna": "npm run test -w lw-suvarna-home-lab",
+    "typecheck:lw-suvarna": "npm run typecheck -w lw-suvarna-home-lab",
+    "seed:lw-suvarna": "npm run seed -w lw-suvarna-home-lab"
+  }
+}
