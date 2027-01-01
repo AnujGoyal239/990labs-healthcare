@@ -2,6 +2,7 @@ import type { CartItem } from "./booking-schema";
 import type { SiteView, TestView } from "./site-view";
 import type { TubeId } from "../../sites/types";
 
+// Checks if two cart items are the same based on their type and ID.
 export const sameItem = (a: CartItem, b: CartItem) => a.type === b.type && a.id === b.id;
 
 // Returns the test IDs for a cart item: if it's a test, returns that test ID; if it's a package, returns all tests in that package.
@@ -24,6 +25,7 @@ export function addItem(view: SiteView, items: CartItem[], item: CartItem): { it
   };
 }
 
+// Creates a summary of the cart including test lines, totals, and fee calculation based on delivery mode.
 export function summarise(view: SiteView, items: CartItem[], mode: "home" | "lab" | null) {
   const lines = items.flatMap((i) => {
     const row = i.type === "test" ? view.tests.find((t) => t.id === i.id) : view.packages.find((p) => p.id === i.id);
@@ -47,6 +49,7 @@ export function countContainers(perTube: Partial<Record<TubeId, number>>): strin
   return [blood ? plural(blood, "tube") : "", perTube.cup ? "1 urine cup" : ""].filter(Boolean).join(" and ");
 }
 
+// Searches for tests matching the query string, ranked by relevance (exact match > contains > other).
 export function searchTests(view: SiteView, query: string): TestView[] {
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
