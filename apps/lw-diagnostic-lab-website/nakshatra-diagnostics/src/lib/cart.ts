@@ -4,6 +4,7 @@ import type { TubeId } from "../../sites/types";
 
 export const sameItem = (a: CartItem, b: CartItem) => a.type === b.type && a.id === b.id;
 
+// Returns the test IDs for a cart item: if it's a test, returns that test ID; if it's a package, returns all tests in that package.
 const testsIn = (view: SiteView, i: CartItem) => (i.type === "test" ? [i.id] : (view.packages.find((p) => p.id === i.id)?.tests ?? []));
 
 /** Adds an item. A package replaces single tests it already includes, so nobody pays twice. */
